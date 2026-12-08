@@ -106,7 +106,7 @@ function updateEmailConfirmationControls(email) {
       Math.max(0, EMAIL_SEND_LIMIT - latest.attempts) + " left)";
     note.hidden = false;
     note.textContent = "You have " + Math.max(0, EMAIL_SEND_LIMIT - latest.attempts) +
-      " email request(s) remaining before a 15-minute pause.";
+      " email request(s) remaining on this device before a 15-minute pause.";
   };
 
   render();
