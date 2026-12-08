@@ -48,16 +48,42 @@ function readEmailAttemptState(email) {
   }
 }
 
-function recordEmailAttempt(email) {
-  const state = readEmailAttemptState(email);
-  const next = { attempts: state.attempts + 1, cooldownUntil: 0 };
-  if (next.attempts >= EMAIL_SEND_LIMIT) {
-    next.cooldownUntil = Date.now() + EMAIL_COOLDOWN_MS;
-  }
+function syncEmailAttemptState(email, serverState) {
+  if (!email || !serverState) return;
+  const attempts = Math.max(0, EMAIL_SEND_LIMIT - Number(serverState.attempts_remaining ?? EMAIL_SEND_LIMIT));
+  const cooldownUntil = serverState.cooldown_until ? Date.parse(serverState.cooldown_until) : 0;
   try {
-    localStorage.setItem(emailAttemptKey(email), JSON.stringify(next));
+    localStorage.setItem(emailAttemptKey(email), JSON.stringify({
+      attempts,
+      cooldownUntil: Number.isFinite(cooldownUntil) ? cooldownUntil : 0
+    }));
   } catch (_) {}
-  return next;
+}
+
+async function requestEmailAuth(action, email, password = "", fullName = "") {
+  const response = await fetch(SUPABASE_URL + "/functions/v1/steve-email-auth", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_ANON_KEY
+    },
+    body: JSON.stringify({
+      action,
+      email: email.trim().toLowerCase(),
+      password,
+      fullName,
+      redirectTo: window.location.origin + window.location.pathname
+    })
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (payload.attemptState) syncEmailAttemptState(email, payload.attemptState);
+  if (!response.ok) {
+    const error = new Error(payload.error || "Could not process the email request.");
+    error.status = response.status;
+    error.attemptState = payload.attemptState;
+    throw error;
+  }
+  return payload;
 }
 
 function formatCooldown(ms) {
@@ -125,28 +151,16 @@ async function resendConfirmationEmail() {
   const button = document.getElementById("resendConfirmationButton");
   if (!email || !supabaseClient || button.disabled) return;
 
-  const state = readEmailAttemptState(email);
-  if (state.cooldownUntil > Date.now() || state.attempts >= EMAIL_SEND_LIMIT) {
-    updateEmailConfirmationControls(email);
-    return;
-  }
-
   button.disabled = true;
   showMessage(authMessage, "Requesting a new confirmation email...");
   try {
-    const { error } = await supabaseClient.auth.resend({
-      type: "signup",
-      email,
-      options: {
-        emailRedirectTo: window.location.origin + window.location.pathname
-      }
-    });
-    if (error) throw error;
-    recordEmailAttempt(email);
+    await requestEmailAuth("resend", email);
     showMessage(authMessage, "Confirmation email requested. Check your inbox and spam folder.");
   } catch (error) {
     const limited = error.status === 429 || /rate limit|too many requests/i.test(error.message || "");
-    showMessage(authMessage, limited ? "Supabase is temporarily limiting email delivery for the project. Please try again later." : (error.message || "Could not request the confirmation email. Please wait and try again."), true);
+    showMessage(authMessage, limited
+      ? "Email requests are temporarily paused. Please wait for the countdown before trying again."
+      : (error.message || "Could not request the confirmation email. Please try again."), true);
   } finally {
     updateEmailConfirmationControls(email);
   }
@@ -271,31 +285,11 @@ async function handleAuthSubmit(event) {
 
   try {
     if (authMode === "register") {
-      if (!fullName) {
-        throw new Error("Please enter your full name.");
-      }
+      if (!fullName) throw new Error("Please enter your full name.");
 
-      const currentEmailState = readEmailAttemptState(email);
-      if (currentEmailState.cooldownUntil > Date.now()) {
-        throw new Error("Too many confirmation email requests for this address. Please try again in " +
-          formatCooldown(currentEmailState.cooldownUntil - Date.now()) + ".");
-      }
-
-      const { data, error } = await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: window.location.origin + window.location.pathname,
-          data: {
-            full_name: fullName
-          }
-        }
-      });
-
-      if (error) throw error;
-      recordEmailAttempt(email);
-
-      if (data.session) {
+      const result = await requestEmailAuth("signup", email, password, fullName);
+      const data = result.data || {};
+      if (data.session && data.user) {
         await checkUser(data.user);
       } else {
         pendingConfirmationEmail = email.toLowerCase();
@@ -310,14 +304,15 @@ async function handleAuthSubmit(event) {
         email,
         password
       });
-
       if (error) throw error;
-
       await checkUser(data.user);
     }
   } catch (error) {
     const limited = error.status === 429 || /rate limit|too many requests/i.test(error.message || "");
-    showMessage(authMessage, limited ? "Supabase is temporarily limiting email delivery for the project. Please try again later." : error.message, true);
+    showMessage(authMessage, limited
+      ? "Email requests are temporarily paused or Supabase has reached its sending limit. Please try again later."
+      : error.message, true);
+    if (error.attemptState && authMode === "register") updateEmailConfirmationControls(email);
   } finally {
     submitButton.disabled = false;
   }
