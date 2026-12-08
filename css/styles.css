@@ -344,3 +344,51 @@ footer {
     width: 100%;
   }
 }
+
+/* Administrator dashboard */
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0;
+}
+.admin-stat {
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #f8f9fd;
+}
+.admin-stat span, .admin-stat strong { display: block; }
+.admin-stat span { color: var(--muted); font-size: 12px; }
+.admin-stat strong { color: var(--navy); font-size: 27px; margin-top: 5px; }
+.admin-member-list { display: grid; gap: 12px; }
+.admin-member-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #fff;
+}
+.admin-member-details { min-width: 0; overflow-wrap: anywhere; }
+.admin-member-details p { margin: 4px 0; color: var(--muted); font-size: 13px; }
+.admin-member-details small { color: var(--muted); font-size: 10px; }
+.admin-member-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.admin-member-controls select {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px;
+  background: white;
+  color: var(--text);
+}
+.admin-save-button { width: auto; margin: 0; padding: 9px 12px; }
+.admin-save-button:disabled { opacity: .5; cursor: not-allowed; }
+.admin-note { margin-top: 18px; font-size: 12px; }
+@media (max-width: 700px) {
+  .admin-stats { grid-template-columns: 1fr; }
+  .admin-member-card { align-items: stretch; flex-direction: column; }
+  .admin-member-controls { align-items: stretch; flex-direction: column; }
+  .admin-member-controls select, .admin-save-button { width: 100%; }
+}
