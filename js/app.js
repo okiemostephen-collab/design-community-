@@ -90,7 +90,7 @@ function updateEmailConfirmationControls(email) {
       button.disabled = true;
       button.textContent = "Please wait before requesting again";
       note.hidden = false;
-      note.textContent = "Email requests are paused for this address. You can try again in " +
+      note.textContent = "This device has paused email requests for this address. You can try again in " +
         formatCooldown(latest.cooldownUntil - Date.now()) + ".";
       return;
     }
@@ -145,7 +145,8 @@ async function resendConfirmationEmail() {
     recordEmailAttempt(email);
     showMessage(authMessage, "Confirmation email requested. Check your inbox and spam folder.");
   } catch (error) {
-    showMessage(authMessage, error.message || "Could not request the confirmation email. Please wait and try again.", true);
+    const limited = error.status === 429 || /rate limit|too many requests/i.test(error.message || "");
+    showMessage(authMessage, limited ? "Supabase is temporarily limiting email delivery for the project. Please try again later." : (error.message || "Could not request the confirmation email. Please wait and try again."), true);
   } finally {
     updateEmailConfirmationControls(email);
   }
@@ -315,7 +316,8 @@ async function handleAuthSubmit(event) {
       await checkUser(data.user);
     }
   } catch (error) {
-    showMessage(authMessage, error.message, true);
+    const limited = error.status === 429 || /rate limit|too many requests/i.test(error.message || "");
+    showMessage(authMessage, limited ? "Supabase is temporarily limiting email delivery for the project. Please try again later." : error.message, true);
   } finally {
     submitButton.disabled = false;
   }
