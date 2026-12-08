@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/styles.css?v=project-workspace-20261209-3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js" defer></script>
-  <script src="js/app.js?v=project-workspace-20261209-3" defer></script>
+  <script src="js/app.js?v=project-collab-20261209-4" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -119,6 +119,7 @@
 
       <section id="projectsView" class="view panel projects-view" hidden>
         <div class="section-heading"><div><p class="eyebrow">CREATIVE WORKSPACE</p><h2>Projects</h2><p class="muted">Turn ideas into outcomes. Plan work, build a team, track milestones and see progress in one place.</p></div></div>
+        <div class="project-personal-area"><div><p class="eyebrow">YOUR PERSONAL WORKSPACE</p><h3>My Work</h3><p id="myWorkStats" class="muted">Your assigned tasks and deadlines across projects.</p></div><div id="myWorkList" class="my-work-grid"></div></div><div class="project-notifications-panel"><h3>Project notifications</h3><div id="projectNotifications"></div></div>
         <div id="projectBrowse">
           <div class="project-intro-strip"><strong>Every approved member can create a project.</strong><span>Start with a clear goal, then invite your team to work towards it.</span></div>
           <form id="projectForm" class="inline-form">
@@ -140,6 +141,8 @@
           </div>
           <h3 class="workspace-section-title">Task board</h3><div id="workspaceTasks" class="task-board"></div>
           <h3 class="workspace-section-title">Milestones</h3><div id="workspaceMilestones" class="milestone-list"></div>
+          <div class="project-collaboration-grid"><section class="workspace-form"><h3>Project discussion</h3><form id="projectCommentForm"><label for="projectCommentInput">Share an update with your team</label><textarea id="projectCommentInput" rows="3" maxlength="3000" required placeholder="Write a project update or ask a question…"></textarea><button class="primary-button" type="submit">Post update</button></form><div id="projectCommentList" class="project-feed"></div></section><section class="workspace-form"><h3>Shared project files</h3><form id="projectFileForm"><label for="projectFileInput">Upload a file (maximum 20 MB)</label><input id="projectFileInput" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,application/zip,.docx,.xlsx,.pptx" required><button class="secondary-button" type="submit">Upload file</button></form><div id="projectFileList" class="project-feed"></div></section></div>
+          <section class="workspace-form project-activity-panel"><h3>Project activity</h3><div id="projectActivityList" class="project-feed"></div></section>
         </div>
       </section>
 
