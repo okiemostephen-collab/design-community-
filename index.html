@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10172a">
+  <title>Design Community</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#">Design<span>Community</span></a>
+    <span id="connectionStatus" class="status">Not connected</span>
+  </header>
+
+  <main class="container">
+    <section id="authSection" class="auth-layout">
+      <div class="intro">
+        <p class="eyebrow">CREATE · CONNECT · COLLABORATE</p>
+        <h1>Good design starts with a good conversation.</h1>
+        <p>Meet designers, connect with clients, share ideas and work together in one creative community.</p>
+        <div class="intro-tags">
+          <span>Creative community</span>
+          <span>Private projects</span>
+          <span>Team conversations</span>
+        </div>
+      </div>
+
+      <div class="panel auth-panel">
+        <div class="tabs">
+          <button id="loginTab" class="tab active" type="button">Sign in</button>
+          <button id="registerTab" class="tab" type="button">Create account</button>
+        </div>
+
+        <form id="authForm">
+          <h2 id="authHeading">Welcome back</h2>
+          <p id="authDescription" class="muted">Sign in to continue to your community.</p>
+
+          <label for="fullName" id="nameLabel" hidden>Full name</label>
+          <input id="fullName" type="text" placeholder="Your full name" autocomplete="name" hidden>
+
+          <label for="email">Email address</label>
+          <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+
+          <button id="submitButton" class="primary-button" type="submit">Sign in</button>
+          <p id="authMessage" class="message" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="pendingSection" class="panel message-panel" hidden>
+      <div class="status-icon">⌛</div>
+      <h1>Account awaiting approval</h1>
+      <p>Your account has been created. An administrator must approve your membership before you can enter the community.</p>
+      <button id="pendingSignOut" class="secondary-button" type="button">Sign out</button>
+    </section>
+
+    <section id="dashboardSection" hidden>
+      <div class="welcome-row">
+        <div>
+          <p class="eyebrow">YOUR CREATIVE SPACE</p>
+          <h1>Welcome, <span id="userName">Member</span></h1>
+          <p class="muted">Connect with the people behind great ideas.</p>
+        </div>
+        <button id="signOutButton" class="secondary-button" type="button">Sign out</button>
+      </div>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-button active" data-view="community" type="button">Community</button>
+        <button class="nav-button" data-view="projects" type="button">Projects</button>
+        <button class="nav-button" data-view="messages" type="button">Messages</button>
+        <button class="nav-button" data-view="profile" type="button">Profile</button>
+      </nav>
+
+      <section id="communityView" class="view panel">
+        <h2>Community</h2>
+        <p class="muted">A shared space for approved members to connect and exchange ideas.</p>
+        <p id="communityMessage" class="message"></p>
+      </section>
+
+      <section id="projectsView" class="view panel" hidden>
+        <h2>Projects</h2>
+        <p class="muted">Designers can create projects and collaborate with invited members.</p>
+        <form id="projectForm" class="inline-form" hidden>
+          <label for="projectTitle">Project title</label>
+          <input id="projectTitle" type="text" maxlength="100" placeholder="e.g. Brand identity project" required>
+          <label for="projectDescription">Project description</label>
+          <textarea id="projectDescription" rows="3" maxlength="1000" placeholder="What are you working on?"></textarea>
+          <button class="primary-button" type="submit">Create project</button>
+        </form>
+        <p id="projectMessage" class="message"></p>
+        <div id="projectList" class="item-list"></div>
+      </section>
+
+      <section id="messagesView" class="view panel" hidden>
+        <h2>Messages</h2>
+        <p class="muted">Messaging will be available when you belong to a project conversation.</p>
+        <p id="messagesMessage" class="message"></p>
+      </section>
+
+      <section id="profileView" class="view panel" hidden>
+        <h2>Your profile</h2>
+        <p><strong>Name:</strong> <span id="profileName">—</span></p>
+        <p><strong>Email:</strong> <span id="profileEmail">—</span></p>
+        <p><strong>Account role:</strong> <span id="profileRole">—</span></p>
+        <p><strong>Approval:</strong> <span id="profileApproval">—</span></p>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <p>Design Community · A space for creative collaboration.</p>
+  </footer>
+</body>
+</html>
