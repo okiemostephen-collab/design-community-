@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/styles.css?v=responsive-hardening-20261208-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js" defer></script>
-  <script src="js/app.js?v=security-responsive-20261208-2" defer></script>
+  <script src="js/app.js?v=email-retry-20261208-3" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -52,6 +52,8 @@
 
           <button id="submitButton" class="primary-button" type="submit">Sign in</button>
           <p id="authMessage" class="message" role="status"></p>
+          <button id="resendConfirmationButton" class="secondary-button" type="button" hidden>Resend confirmation email</button>
+          <p id="resendCooldownMessage" class="muted" role="status" hidden></p>
         </form>
       </div>
     </section>
