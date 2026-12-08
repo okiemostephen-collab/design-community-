@@ -293,7 +293,8 @@ async function loadAdminMembers() {
   const { data, error } = await supabaseClient
     .from("profiles")
     .select("id, full_name, role, approval_status, created_at")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(200);
 
   if (error) {
     showMessage(message, "Could not load members: " + error.message, true);
@@ -398,6 +399,7 @@ let activeChatUser = null, messageChannel = null, peopleCache = [];
 function renderAvatar(img,url){if(img) img.src=url||defaultAvatar;}
 async function uploadProfileAvatar(event){
  const file=event.target.files?.[0], msg=document.getElementById("avatarMessage"); if(!file||!currentUser)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){showMessage(msg,"Choose a JPG, PNG or WEBP image no larger than 5 MB.",true);event.target.value="";return;}
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showMessage(msg,"Choose a JPG, PNG or WEBP image.",true);event.target.value="";return;}
  if(file.size>5*1024*1024){showMessage(msg,"The image must be 5 MB or smaller.",true);event.target.value="";return;}
  showMessage(msg,"Uploading your picture...");
@@ -431,13 +433,15 @@ async function loadConversations(){
  ids.forEach(id=>{const p=byId.get(id);if(!p)return;const b=document.createElement("button");b.type="button";b.className="person-row";const img=document.createElement("img");img.className="avatar-image small-avatar";renderAvatar(img,p.avatar_url);const span=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=p.full_name||"Community member";small.textContent=latest.get(id).content.slice(0,55);span.append(strong,small);b.append(img,span);b.addEventListener("click",()=>openConversation(p));box.append(b);});
 }
 async function openConversation(person){
+ if(!currentUser||!person||person.id===currentUser.id)return;
  activeChatUser=person;document.getElementById("chatEmpty").hidden=true;document.getElementById("chatActive").hidden=false;document.getElementById("chatName").textContent=person.full_name||"Community member";renderAvatar(document.getElementById("chatAvatar"),person.avatar_url);
- await loadChatMessages();if(messageChannel)await supabaseClient.removeChannel(messageChannel);
+ if(messageChannel){await supabaseClient.removeChannel(messageChannel);messageChannel=null;}
+ await loadChatMessages();
  const selectedId=person.id;
  messageChannel=supabaseClient.channel("dm-"+currentUser.id+"-"+selectedId).on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages"},payload=>{const m=payload.new;if(activeChatUser?.id===selectedId&&((m.sender_id===currentUser.id&&m.recipient_id===selectedId)||(m.sender_id===selectedId&&m.recipient_id===currentUser.id))){appendChatMessage(m);loadConversations();}}).subscribe();
 }
 async function loadChatMessages(){
- if(!activeChatUser)return;const area=document.getElementById("chatMessages");area.textContent="Loading messages...";
+ if(!activeChatUser||!currentUser)return;const area=document.getElementById("chatMessages");area.textContent="Loading messages...";
  const other=activeChatUser.id;
  const {data,error}=await supabaseClient.from("direct_messages").select("id,sender_id,recipient_id,content,created_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+other+"),and(sender_id.eq."+other+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(500);
  if(error){area.textContent="Could not load messages: "+error.message;return;}area.innerHTML="";(data||[]).forEach(appendChatMessage);area.scrollTop=area.scrollHeight;
