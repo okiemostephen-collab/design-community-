@@ -899,3 +899,56 @@ body.dashboard-active .project-activity-panel{
  .project-file-row button{grid-column:1/-1}
  .project-personal-area,.project-notifications-panel,.project-activity-panel{padding:14px!important}
 }
+
+
+/* Steve Connect: simpler dashboard and reliable mobile navigation */
+body.dashboard-active{
+  --background:#f5f7fc;--surface:#ffffff;--navy:#172554;--text:#202943;--muted:#69748d;--border:#e4e9f2;--blue:#5267d8;
+  background:#f5f7fc;color:#202943;
+}
+body.dashboard-active .topbar{background:#fff;border-bottom:1px solid #e8ecf4;backdrop-filter:none}
+body.dashboard-active .container{background:transparent}
+body.dashboard-active .panel,body.dashboard-active .project-personal-area,
+body.dashboard-active .project-notifications-panel,body.dashboard-active .project-activity-panel{
+  background:#fff;border:1px solid #e5eaf2;box-shadow:0 3px 14px rgba(25,39,75,.045);border-radius:14px;color:#202943
+}
+body.dashboard-active h1,body.dashboard-active h2,body.dashboard-active h3,
+body.dashboard-active h4,body.dashboard-active .section-heading h2,
+body.dashboard-active .profile-detail strong{color:#202943}
+body.dashboard-active .muted,body.dashboard-active .project-card p,
+body.dashboard-active .workspace-progress span,body.dashboard-active .workspace-progress small{color:#69748d}
+body.dashboard-active .project-intro-strip,body.dashboard-active .workspace-hero{
+  background:#f7f8fd;border:1px solid #e7eaf4;border-radius:12px
+}
+body.dashboard-active .project-card,body.dashboard-active .workspace-form,
+body.dashboard-active .task-column,body.dashboard-active .milestone-card{
+  background:#fff;border:1px solid #e5eaf2;border-radius:12px;color:#202943;box-shadow:none
+}
+body.dashboard-active .task-card,body.dashboard-active .my-task-card,
+body.dashboard-active .project-notification,body.dashboard-active .project-comment,
+body.dashboard-active .project-file-row,body.dashboard-active .project-activity-row{
+  background:#f8f9fc;border:1px solid #e9edf4;color:#202943
+}
+body.dashboard-active .task-card strong,body.dashboard-active .project-card h3{color:#202943}
+body.dashboard-active .task-card p,body.dashboard-active .task-card small,
+body.dashboard-active .project-comment small,body.dashboard-active .project-activity-row small{color:#69748d}
+body.dashboard-active input,body.dashboard-active textarea,body.dashboard-active select{
+  background:#fff;color:#202943;border:1px solid #dce2ed;border-radius:9px
+}
+body.dashboard-active .main-nav{overflow:visible}
+body.dashboard-active .nav-scroll{display:flex;flex-wrap:wrap;overflow:visible;gap:8px}
+body.dashboard-active .nav-button{flex:0 0 auto;background:#f3f5fa;border:1px solid #e3e8f1;color:#4b5670}
+body.dashboard-active .nav-button.active{background:#172554;border-color:#172554;color:#fff}
+.community-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.community-shortcut{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;padding:18px;border:1px solid #e4e9f2;border-radius:12px;background:#fff;color:#202943;cursor:pointer}
+.community-shortcut strong{font-size:15px}
+.community-shortcut span{font-size:13px;color:#69748d;line-height:1.45}
+.community-shortcut:hover{border-color:#9ba9e8;background:#fafbff}
+@media(max-width:800px){
+  body.dashboard-active .main-nav{padding:10px;background:#fff;border:1px solid #e5eaf2;border-radius:13px}
+  body.dashboard-active .nav-scroll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+  body.dashboard-active .nav-button{width:100%;min-width:0;min-height:46px;justify-content:center;padding:8px 5px;font-size:12px;border-radius:10px}
+  body.dashboard-active .nav-mark{width:20px;height:20px;flex:0 0 20px}
+  .community-shortcuts{grid-template-columns:1fr}
+  .community-shortcut{padding:15px}
+}
