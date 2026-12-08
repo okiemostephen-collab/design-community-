@@ -397,3 +397,16 @@ footer {
 /* Admin navigation is controlled by the authenticated profile class. */
 #adminNav { display: none; }
 body.is-admin #adminNav { display: inline-flex; }
+
+/* Direct messaging and profile photos */
+.message-layout{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);gap:18px;margin-top:18px;min-height:440px}
+.message-sidebar,.chat-panel{border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0;background:#fff}
+.people-list{display:grid;gap:7px;margin-top:10px}.person-row{width:100%;display:flex;align-items:center;gap:10px;border:1px solid transparent;background:#f8f9fd;border-radius:11px;padding:10px;text-align:left;color:var(--text)}
+.person-row:hover{border-color:var(--blue);background:#eef2ff}.person-row span{min-width:0;overflow-wrap:anywhere}.person-row strong,.person-row small{display:block}.person-row small{color:var(--muted);font-size:11px}
+.conversation-title{margin:22px 0 4px;font-size:14px}.avatar-image{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#e9edf8;border:1px solid var(--border);flex:0 0 auto}
+.small-avatar{width:38px;height:38px}.chat-panel{display:flex;flex-direction:column}.chat-header{display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border);padding-bottom:12px}.chat-header p{margin:2px 0 0;font-size:12px}
+.chat-messages{display:flex;flex-direction:column;gap:10px;padding:16px 2px;flex:1;min-height:260px;max-height:390px;overflow-y:auto}.chat-bubble{max-width:82%;padding:10px 13px;border-radius:14px;background:#f0f2f8;overflow-wrap:anywhere;align-self:flex-start}.chat-bubble.mine{align-self:flex-end;color:#fff;background:var(--navy)}.chat-bubble small{display:block;opacity:.7;font-size:10px;margin-top:4px}
+.chat-compose{display:flex;align-items:flex-end;gap:9px;border-top:1px solid var(--border);padding-top:12px}.chat-compose textarea{flex:1;min-width:0}.chat-compose .primary-button{width:auto;margin:0}
+.chat-empty{margin:auto;color:var(--muted);text-align:center;padding:35px 10px}.profile-photo-area{display:flex;align-items:center;gap:18px;padding:16px 0 22px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.profile-avatar{width:104px;height:104px}.upload-button{display:inline-block;margin-top:5px;padding:9px 13px;border-radius:9px;background:var(--navy);color:#fff;cursor:pointer;font-weight:700;font-size:13px}
+@media(max-width:700px){.message-layout{grid-template-columns:1fr}.message-sidebar{max-height:320px;overflow-y:auto}.chat-messages{min-height:220px}.profile-photo-area{align-items:flex-start}.chat-compose{align-items:stretch;flex-direction:column}.chat-compose .primary-button{width:100%}}
