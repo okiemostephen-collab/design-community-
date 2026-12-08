@@ -810,3 +810,58 @@ body.dashboard-active .message{color:#69e1bc}
   body.dashboard-active .nav-button{font-size:11px;padding:7px 4px;gap:4px}
   body.dashboard-active .nav-mark{width:19px;height:19px;flex-basis:19px}
 }
+
+
+/* STEVE CONNECT PROJECT WORKSPACE */
+body.dashboard-active .project-intro-strip,body.dashboard-active .workspace-hero{
+ display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px;border-radius:18px;
+ background:linear-gradient(115deg,rgba(20,116,205,.22),rgba(118,50,210,.22),rgba(19,176,168,.13));
+ border:1px solid rgba(112,157,240,.24);margin:16px 0
+}
+.project-intro-strip{flex-direction:column;align-items:flex-start!important}
+.project-intro-strip span{color:var(--muted)}
+.project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:16px}
+body.dashboard-active .project-card,body.dashboard-active .workspace-form,body.dashboard-active .task-column,body.dashboard-active .milestone-card{
+ background:linear-gradient(145deg,rgba(22,32,61,.96),rgba(13,21,43,.98));border:1px solid rgba(139,160,224,.2);border-radius:17px;padding:17px;color:#eef2ff
+}
+.project-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.project-card h3{margin:0 0 10px;color:#f4f6ff}
+.project-tag,.task-count{font-size:11px;padding:5px 9px;border-radius:20px;background:rgba(83,123,255,.18);color:#9dc7ff;white-space:nowrap}
+.project-card p{color:#aebbd8;line-height:1.55;min-height:42px}
+.project-card-actions{display:flex;gap:8px;margin-top:14px}
+.project-card-actions button{min-height:40px}
+.workspace-hero{align-items:flex-start!important}
+.workspace-hero h2{margin:4px 0 8px}
+.workspace-progress{min-width:190px;display:grid;gap:6px}
+.workspace-progress strong{font-size:34px;color:#65caff}
+.workspace-progress span,.workspace-progress small{font-size:12px;color:#aab8d7}
+.progress-track{height:9px;background:#202d4b;border-radius:20px;overflow:hidden}
+.progress-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#16c9df,#357cff,#a34dff);border-radius:20px;transition:width .3s}
+.workspace-summary{display:flex;justify-content:space-between;gap:10px;color:#aab8d7;font-size:13px;padding:10px 2px}
+.workspace-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:15px 0}
+.workspace-form{display:flex;flex-direction:column;gap:9px}
+.workspace-form h3{margin:0 0 5px}
+.workspace-form label{font-size:12px}
+.workspace-form input,.workspace-form textarea,.workspace-form select{width:100%;min-width:0}
+.workspace-section-title{margin:24px 0 12px;color:#f0f3ff}
+.task-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+body.dashboard-active .task-column{padding:13px;min-width:0}
+.task-column h4{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.task-column h4 .task-count{font-size:12px}
+.task-card{background:rgba(8,14,31,.72);border:1px solid rgba(140,160,220,.16);border-radius:13px;padding:12px;margin:9px 0}
+.task-card strong{display:block;color:#f1f4ff}
+.task-card p{color:#aab8d7;font-size:12px;line-height:1.45}
+.task-card small{display:block;color:#90a0c5;margin:8px 0}
+.task-card-actions select{width:100%;background:#172344;color:#edf2ff;border:1px solid rgba(143,164,222,.25);border-radius:9px;padding:8px}
+.milestone-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.dashboard-active .milestone-card{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.milestone-card small{color:#9caccd}
+.milestone-card select{grid-column:1/-1;background:#172344;color:#edf2ff;border:1px solid rgba(143,164,222,.25);border-radius:9px;padding:8px}
+@media(max-width:700px){
+ .project-grid,.workspace-forms,.milestone-list{grid-template-columns:1fr}
+ .task-board{grid-template-columns:1fr}
+ .workspace-hero{flex-direction:column}
+ .workspace-progress{width:100%}
+ .workspace-summary{flex-direction:column}
+ .project-intro-strip{align-items:flex-start!important}
+}
