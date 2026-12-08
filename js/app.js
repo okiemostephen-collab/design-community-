@@ -413,7 +413,7 @@ async function uploadProfileAvatar(event){
 }
 async function loadPeople(){
  const box=document.getElementById("memberSearchResults");if(!box||!currentUser)return;box.textContent="Loading members...";
- const {data,error}=await supabaseClient.from("profiles").select("id,full_name,role,avatar_url").eq("approval_status","approved").neq("id",currentUser.id).order("full_name");
+ const {data,error}=await supabaseClient.from("profiles").select("id,full_name,role,avatar_url").eq("approval_status","approved").neq("id",currentUser.id).order("full_name").limit(100);
  if(error){box.textContent="Could not load members: "+error.message;return;}peopleCache=data||[];renderPeople(peopleCache);
 }
 function renderPeople(people){
