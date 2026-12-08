@@ -85,7 +85,11 @@ function showDashboard(user, profile) {
   document.getElementById("projectForm").hidden =
     profile.role !== "designer" && profile.role !== "admin";
 
+  const adminNav = document.getElementById("adminNav");
+  if (adminNav) adminNav.hidden = profile.role !== "admin";
+
   showScreen("dashboard");
+  switchView("community");
   loadProjects();
 }
 
@@ -185,6 +189,10 @@ async function signOut() {
 }
 
 function switchView(viewName) {
+  if (viewName === "admin" && (!currentProfile || currentProfile.role !== "admin")) {
+    viewName = "community";
+  }
+
   document.querySelectorAll(".view").forEach((view) => {
     view.hidden = view.id !== viewName + "View";
   });
@@ -192,6 +200,10 @@ function switchView(viewName) {
   document.querySelectorAll(".nav-button").forEach((button) => {
     button.classList.toggle("active", button.dataset.view === viewName);
   });
+
+  if (viewName === "admin") {
+    loadAdminMembers();
+  }
 }
 
 async function loadProjects() {
@@ -289,7 +301,7 @@ async function loadAdminMembers() {
 
     const roleSelect = document.createElement("select");
     roleSelect.setAttribute("aria-label", "Member role");
-    ["member", "designer", "client", "admin"].forEach((role) => {
+    ["member", "designer", "client"].forEach((role) => {
       const option = document.createElement("option");
       option.value = role;
       option.textContent = role.charAt(0).toUpperCase() + role.slice(1);
