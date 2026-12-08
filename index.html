@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10172a">
   <title>Design Community</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=phase2-visual-20261208-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js" defer></script>
-  <script src="js/app.js?v=community-ux-20261208-1" defer></script>
+  <script src="js/app.js?v=phase2-visual-20261208-1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -117,9 +117,13 @@
         <p id="communityMessage" class="message" role="status"></p>
       </section>
 
-      <section id="projectsView" class="view panel" hidden>
-        <h2>Projects</h2>
-        <p class="muted">Designers can create projects and collaborate with invited members.</p>
+      <section id="projectsView" class="view panel projects-view" hidden>
+        <div class="section-heading">
+          <p class="eyebrow">COLLABORATION SPACE</p>
+          <h2>Explore creative projects</h2>
+          <p class="muted">Discover what members are working on, learn about each opportunity and build meaningful creative connections.</p>
+        </div>
+        <div class="section-tip"><strong>How Projects work</strong><span>Browse projects below. Approved designers and admins can create projects. You can message any approved member separately, whether or not you share a project.</span></div>
         <form id="projectForm" class="inline-form" hidden>
           <label for="projectTitle">Project title</label>
           <input id="projectTitle" type="text" maxlength="100" placeholder="e.g. Brand identity project" required>
@@ -157,10 +161,8 @@
         <p id="messagesMessage" class="message" role="status"></p>
       </section>
 
-      <section id="adminView" class="view panel" hidden>
-        <p class="eyebrow">ADMINISTRATION</p>
-        <h2>Member management</h2>
-        <p class="muted">Review registrations, approve memberships and manage account roles. These controls are only available to administrators.</p>
+      <section id="adminView" class="view panel admin-view" hidden>
+        <div class="section-heading"><p class="eyebrow">ADMINISTRATION</p><h2>Member management</h2><p class="muted">Review registrations, approve memberships and manage account roles. These controls are only available to administrators.</p></div>
         <div class="admin-stats">
           <article class="admin-stat"><span>Total members</span><strong id="adminTotal">0</strong></article>
           <article class="admin-stat"><span>Pending review</span><strong id="adminPending">0</strong></article>
@@ -180,10 +182,12 @@
             <p id="avatarMessage" class="message" role="status"></p>
           </div>
         </div>
-        <p><strong>Name:</strong> <span id="profileName">—</span></p>
-        <p><strong>Email:</strong> <span id="profileEmail">—</span></p>
-        <p><strong>Account role:</strong> <span id="profileRole">—</span></p>
-        <p><strong>Approval:</strong> <span id="profileApproval">—</span></p>
+        <div class="profile-details-grid">
+          <div class="profile-detail"><span>Full name</span><strong id="profileName">—</strong></div>
+          <div class="profile-detail"><span>Email address</span><strong id="profileEmail">—</strong></div>
+          <div class="profile-detail"><span>Account role</span><strong id="profileRole">—</strong></div>
+          <div class="profile-detail"><span>Membership status</span><strong id="profileApproval">—</strong></div>
+        </div>
       </section>
     </section>
   </main>
