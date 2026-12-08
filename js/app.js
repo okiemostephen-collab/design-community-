@@ -197,21 +197,32 @@ async function signOut() {
   showScreen("auth");
 }
 
-function switchView(viewName) {
+function switchView(viewName, options = {}) {
+  const allowedViews = ["community", "projects", "messages", "profile", "admin"];
+  if (!allowedViews.includes(viewName)) viewName = "community";
   if (viewName === "admin" && (!currentProfile || currentProfile.role !== "admin")) {
     viewName = "community";
   }
-
   document.querySelectorAll(".view").forEach((view) => {
     view.hidden = view.id !== viewName + "View";
   });
-
   document.querySelectorAll(".nav-button").forEach((button) => {
-    button.classList.toggle("active", button.dataset.view === viewName);
+    const active = button.dataset.view === viewName;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
   });
-
+  if (options.updateHistory !== false) {
+    const nextUrl = new URL(window.location.href);
+    nextUrl.hash = viewName;
+    window.history.replaceState({ view: viewName }, "", nextUrl);
+  }
   if (viewName === "admin") loadAdminMembers();
   if (viewName === "messages") { loadPeople(); loadConversations(); }
+  const activeButton = document.querySelector('.nav-button[data-view="' + viewName + '"]');
+  if (activeButton && activeButton.scrollIntoView) {
+    activeButton.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+  }
 }
 
 async function loadProjects() {
@@ -556,6 +567,10 @@ document.querySelectorAll(".nav-button").forEach((button) => {
   button.addEventListener("click", () => {
     switchView(button.dataset.view);
   });
+});
+window.addEventListener("hashchange", () => {
+  const requestedView = window.location.hash.replace("#", "");
+  if (requestedView) switchView(requestedView, { updateHistory: false });
 });
 
 setAuthMode("login");
