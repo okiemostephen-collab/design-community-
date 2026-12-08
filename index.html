@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10172a">
-  <title>Design Community</title>
-  <link rel="stylesheet" href="css/styles.css?v=phase3-illustrations-20261208-1">
+  <meta name="theme-color" content="#080F2B">
+  <meta name="description" content="Steve Connect — a creative community for designers, clients and collaborators.">
+  <title>Steve Connect | Create. Connect. Collaborate.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x2=%270%25%25%27 y2=%27100%25%25%27%3E%3Cstop stop-color=%27%235438B5%27/%3E%3Cstop offset=%271%27 stop-color=%27%231B123F%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27url(%23g)%27/%3E%3Ctext x=%2750%27 y=%2767%27 text-anchor=%27middle%27 font-family=%27Arial,sans-serif%27 font-size=%2748%27 font-weight=%27800%27 fill=%27white%27%3ESC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css?v=steve-connect-brand-20261208-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js" defer></script>
   <script src="js/app.js?v=phase3-illustrations-20261208-1" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#">Design<span>Community</span></a>
+    <a class="brand" href="#" aria-label="Steve Connect home"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 100 70"><defs><linearGradient id="scGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#087BFF"/><stop offset="1" stop-color="#8B35F5"/></linearGradient></defs><text x="2" y="58" font-family="Arial,Helvetica,sans-serif" font-size="64" font-weight="800" letter-spacing="-8" fill="url(#scGradient)">SC</text></svg></span><span class="brand-wordmark"><strong>STEVE</strong><strong>CONNECT</strong></span></a>
     <span id="connectionStatus" class="status">Not connected</span>
   </header>
 
@@ -73,11 +75,11 @@
 
       <nav class="main-nav" id="mainNavigation" aria-label="Main navigation">
         <div class="nav-scroll" role="group" aria-label="Community sections">
-          <button class="nav-button active" data-view="community" type="button" aria-current="page">Community</button>
-          <button class="nav-button" data-view="projects" type="button">Projects</button>
-          <button class="nav-button" data-view="messages" type="button">Messages</button>
-          <button class="nav-button" data-view="profile" type="button">Profile</button>
-          <button id="adminNav" class="nav-button" data-view="admin" type="button">Admin</button>
+          <button class="nav-button active" data-view="community" type="button" aria-current="page"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="13" r="6"/><circle cx="10" cy="20" r="5"/><circle cx="34" cy="20" r="5"/><path d="M12 39c1-8 6-12 10-12s9 4 10 12M2 39c1-6 4-9 8-9M34 30c4 0 7 3 8 9"/></svg><span>Community</span></button>
+          <button class="nav-button" data-view="projects" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="13" width="27" height="27" rx="4"/><path d="M11 7h25a4 4 0 0 1 4 4v25"/></svg><span>Projects</span></button>
+          <button class="nav-button" data-view="messages" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4a18 18 0 1 0 18 18"/><path d="M22 12a10 10 0 1 0 10 10"/><path d="M22 20h.01"/></svg><span>Messages</span></button>
+          <button class="nav-button" data-view="profile" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="13" r="8"/><path d="M6 40c1-9 7-14 16-14s15 5 16 14"/></svg><span>Profile</span></button>
+          <button id="adminNav" class="nav-button" data-view="admin" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3 38 9v12c0 10-6 16-16 20C12 37 6 31 6 21V9z"/><path d="M14 22h16M14 29h12"/><circle cx="14" cy="22" r="2"/></svg><span>Admin</span></button>
         </div>
       </nav>
 
@@ -87,7 +89,7 @@
           <div>
             <span class="guide-kicker">NEW HERE? START HERE</span>
             <h3 id="communityGuideTitle">A simple guide to getting around</h3>
-            <p>Design Community brings your creative connections, projects and conversations into one place. You do not need to join a project before you can meet or message another approved member.</p>
+            <p>Steve Connect brings your creative connections, projects and conversations into one place. You do not need to join a project before you can meet or message another approved member.</p>
           </div>
           <ol class="getting-started">
             <li><span class="step-number">01</span><div><strong>Set up your profile</strong><p>Add a clear profile picture and check that your name and account details are correct.</p></div></li>
@@ -185,7 +187,7 @@
   </main>
 
   <footer>
-    <p>Design Community · A space for creative collaboration.</p>
+    <p>Steve Connect · A space for creative collaboration.</p>
   </footer>
 </body>
 </html>
