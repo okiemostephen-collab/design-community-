@@ -363,6 +363,7 @@ function switchView(viewName, options = {}) {
     nextUrl.hash = viewName;
     window.history.replaceState({ view: viewName }, "", nextUrl);
   }
+  if (viewName !== "messages") document.querySelector(".message-layout")?.classList.remove("chat-open");
   if (viewName === "admin") loadAdminMembers();
   if (viewName === "messages") { loadPeople(); loadConversations(); }
   else if (messageChannel) {
@@ -572,7 +573,7 @@ async function loadConversations(){
 }
 async function openConversation(person){
  if(!currentUser||!person||person.id===currentUser.id)return;
- activeChatUser=person;document.getElementById("chatEmpty").hidden=true;document.getElementById("chatActive").hidden=false;document.getElementById("chatName").textContent=person.full_name||"Community member";renderAvatar(document.getElementById("chatAvatar"),person.avatar_url);
+ activeChatUser=person;document.querySelector(".message-layout")?.classList.add("chat-open");document.getElementById("chatEmpty").hidden=true;document.getElementById("chatActive").hidden=false;document.getElementById("chatName").textContent=person.full_name||"Community member";renderAvatar(document.getElementById("chatAvatar"),person.avatar_url);
  if(messageChannel){await supabaseClient.removeChannel(messageChannel);messageChannel=null;}
  await loadChatMessages();
  const selectedId=person.id;
@@ -742,6 +743,9 @@ document.getElementById("memberSearch").addEventListener("input", event => {
  renderPeople(peopleCache.filter(p=>(p.full_name||"").toLowerCase().includes(term)));
 });
 document.getElementById("messageForm").addEventListener("submit", sendDirectMessage);
+document.getElementById("backToConversations").addEventListener("click", () => {
+  document.querySelector(".message-layout")?.classList.remove("chat-open");
+});
 
 document.querySelectorAll(".nav-button").forEach((button) => {
   button.addEventListener("click", () => {
