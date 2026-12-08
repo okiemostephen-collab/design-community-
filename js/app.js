@@ -116,7 +116,7 @@ function updateEmailConfirmationControls(email) {
       button.disabled = true;
       button.textContent = "Please wait before requesting again";
       note.hidden = false;
-      note.textContent = "This device has paused email requests for this address. You can try again in " +
+      note.textContent = "Email requests are paused for this address. You can try again in " +
         formatCooldown(latest.cooldownUntil - Date.now()) + ".";
       return;
     }
@@ -132,7 +132,7 @@ function updateEmailConfirmationControls(email) {
       Math.max(0, EMAIL_SEND_LIMIT - latest.attempts) + " left)";
     note.hidden = false;
     note.textContent = "You have " + Math.max(0, EMAIL_SEND_LIMIT - latest.attempts) +
-      " email request(s) remaining on this device before a 15-minute pause.";
+      " email request(s) remaining before a 15-minute pause.";
   };
 
   render();
