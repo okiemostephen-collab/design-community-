@@ -865,3 +865,37 @@ body.dashboard-active .milestone-card{display:grid;grid-template-columns:1fr aut
  .workspace-summary{flex-direction:column}
  .project-intro-strip{align-items:flex-start!important}
 }
+
+/* STEVE CONNECT PROJECT COLLABORATION UI */
+body.dashboard-active .project-personal-area,
+body.dashboard-active .project-notifications-panel,
+body.dashboard-active .project-activity-panel{
+ margin:16px 0;padding:18px;border:1px solid rgba(139,160,224,.2);border-radius:18px;
+ background:linear-gradient(140deg,rgba(20,31,61,.94),rgba(12,20,41,.98));color:#edf2ff
+}
+.my-work-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.my-task-card,.project-notification,.project-comment,.project-file-row,.project-activity-row{
+ display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:12px;
+ background:rgba(7,13,29,.68);border:1px solid rgba(139,160,224,.16);color:#eaf0ff;margin:8px 0;min-width:0
+}
+.my-task-card small,.project-notification small,.project-comment small,.project-file-row small,.project-activity-row small{color:#9caccd;font-size:11px}
+.my-task-card select,.project-collaboration-grid textarea,.project-collaboration-grid input[type=file]{
+ background:#172344;color:#edf2ff;border:1px solid rgba(143,164,222,.25);border-radius:9px;padding:9px;max-width:100%
+}
+.my-task-card button,.project-notification button,.project-file-row button{align-self:flex-start}
+.project-notification{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.project-notification.unread{border-color:rgba(48,170,255,.55);background:rgba(24,71,125,.2)}
+.project-collaboration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.project-feed{max-height:360px;overflow:auto;margin-top:12px}
+.project-comment p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.project-file-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}
+.project-file-row span,.project-activity-row span{overflow-wrap:anywhere}
+.project-activity-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.project-collaboration-grid .workspace-form{min-width:0}
+.project-collaboration-grid form{display:grid;gap:9px}
+@media(max-width:680px){
+ .my-work-grid,.project-collaboration-grid{grid-template-columns:1fr}
+ .project-file-row{grid-template-columns:1fr auto}
+ .project-file-row button{grid-column:1/-1}
+ .project-personal-area,.project-notifications-panel,.project-activity-panel{padding:14px!important}
+}
