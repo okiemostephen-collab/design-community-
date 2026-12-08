@@ -183,6 +183,13 @@ async function handleAuthSubmit(event) {
 async function signOut() {
   if (!supabaseClient) return;
 
+  if (messageChannel) {
+    await supabaseClient.removeChannel(messageChannel);
+    messageChannel = null;
+  }
+  activeChatUser = null;
+  peopleCache = [];
+
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
@@ -192,6 +199,7 @@ async function signOut() {
 
   currentUser = null;
   currentProfile = null;
+  document.body.classList.remove("is-admin");
   authForm.reset();
   setAuthMode("login");
   showScreen("auth");
@@ -219,6 +227,11 @@ function switchView(viewName, options = {}) {
   }
   if (viewName === "admin") loadAdminMembers();
   if (viewName === "messages") { loadPeople(); loadConversations(); }
+  else if (messageChannel) {
+    supabaseClient.removeChannel(messageChannel);
+    messageChannel = null;
+    activeChatUser = null;
+  }
   const activeButton = document.querySelector('.nav-button[data-view="' + viewName + '"]');
   if (activeButton && activeButton.scrollIntoView) {
     activeButton.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
@@ -235,7 +248,8 @@ async function loadProjects() {
   const { data, error } = await supabaseClient
     .from("projects")
     .select("id, title, description, created_at")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(100);
 
   if (error) {
     showMessage(projectMessage, error.message, true);
@@ -434,8 +448,13 @@ function appendChatMessage(m){
  const body=document.createElement("div"),time=document.createElement("small");body.textContent=m.content;time.textContent=new Date(m.created_at).toLocaleString();b.append(body,time);area.append(b);area.scrollTop=area.scrollHeight;
 }
 async function sendDirectMessage(event){
- event.preventDefault();const input=document.getElementById("messageInput"),btn=document.getElementById("sendMessageButton"),content=input.value.trim();if(!content||!activeChatUser)return;
- btn.disabled=true;const {error}=await supabaseClient.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:activeChatUser.id,content});btn.disabled=false;
+ event.preventDefault();const input=document.getElementById("messageInput"),btn=document.getElementById("sendMessageButton"),content=input.value.trim();if(!content||!activeChatUser||!currentUser||btn.disabled)return;
+ if(content.length>4000){showMessage(document.getElementById("messagesMessage"),"Messages must be 4,000 characters or fewer.",true);return;}
+ btn.disabled=true;
+ let error;
+ try { ({error}=await supabaseClient.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:activeChatUser.id,content})); }
+ catch(err) { error=err; }
+ finally { btn.disabled=false; }
  if(error){showMessage(document.getElementById("messagesMessage"),"Message not sent: "+error.message,true);return;}input.value="";await loadChatMessages();await loadConversations();
 }
 async function createProject(event) {
@@ -461,7 +480,14 @@ async function createProject(event) {
     .value.trim();
 
   if (!title) return;
+  if (title.length > 100 || description.length > 1000) {
+    showMessage(document.getElementById("projectMessage"), "Please keep the title under 100 characters and description under 1,000.", true);
+    return;
+  }
 
+  const submitButton = document.querySelector("#projectForm button[type='submit']");
+  if (submitButton.disabled) return;
+  submitButton.disabled = true;
   const { error } = await supabaseClient.from("projects").insert({
     title,
     description,
@@ -469,6 +495,7 @@ async function createProject(event) {
   });
 
   if (error) {
+    submitButton.disabled = false;
     showMessage(
       document.getElementById("projectMessage"),
       error.message,
@@ -477,6 +504,7 @@ async function createProject(event) {
     return;
   }
 
+  submitButton.disabled = false;
   document.getElementById("projectForm").reset();
   showMessage(
     document.getElementById("projectMessage"),
