@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="css/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js" defer></script>
-  <script src="js/app.js?v=admin-20261208-4" defer></script>
+  <script src="js/app.js?v=direct-messaging-avatars-20261208-1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -100,9 +100,29 @@
       </section>
 
       <section id="messagesView" class="view panel" hidden>
-        <h2>Messages</h2>
-        <p class="muted">Messaging will be available when you belong to a project conversation.</p>
-        <p id="messagesMessage" class="message"></p>
+        <h2>Direct messages</h2>
+        <p class="muted">Message any approved member. You do not need to share a project.</p>
+        <div class="message-layout">
+          <aside class="message-sidebar">
+            <label for="memberSearch">Find people</label>
+            <input id="memberSearch" type="search" placeholder="Search members by name">
+            <div id="memberSearchResults" class="people-list"></div>
+            <h3 class="conversation-title">Your conversations</h3>
+            <div id="conversationList" class="people-list"></div>
+          </aside>
+          <section class="chat-panel" aria-label="Conversation">
+            <div id="chatEmpty" class="chat-empty">Choose a member to start a conversation.</div>
+            <div id="chatActive" hidden>
+              <div class="chat-header"><img id="chatAvatar" class="avatar-image small-avatar" alt=""><div><strong id="chatName">Member</strong><p class="muted">Direct conversation</p></div></div>
+              <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+              <form id="messageForm" class="chat-compose">
+                <textarea id="messageInput" rows="2" maxlength="4000" placeholder="Write a message..." required></textarea>
+                <button id="sendMessageButton" class="primary-button" type="submit">Send</button>
+              </form>
+            </div>
+          </section>
+        </div>
+        <p id="messagesMessage" class="message" role="status"></p>
       </section>
 
       <section id="adminView" class="view panel" hidden>
@@ -120,6 +140,14 @@
 
       <section id="profileView" class="view panel" hidden>
         <h2>Your profile</h2>
+        <div class="profile-photo-area">
+          <img id="profileAvatar" class="avatar-image profile-avatar" alt="Your profile picture">
+          <div><strong>Profile picture</strong><p class="muted">Add a photo so people can recognise you.</p>
+            <label class="upload-button" for="avatarInput">Upload / change picture</label>
+            <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <p id="avatarMessage" class="message" role="status"></p>
+          </div>
+        </div>
         <p><strong>Name:</strong> <span id="profileName">—</span></p>
         <p><strong>Email:</strong> <span id="profileEmail">—</span></p>
         <p><strong>Account role:</strong> <span id="profileRole">—</span></p>
