@@ -378,43 +378,155 @@ function switchView(viewName, options = {}) {
   }
 }
 
+let activeProjectId = null;
+let activeProject = null;
+let activeProjectMembers = [];
+
+function makeProjectButton(label, className, handler) {
+  const button=document.createElement("button");
+  button.type="button";button.className=className;button.textContent=label;
+  button.addEventListener("click",handler);return button;
+}
+function projectProgress(tasks) {
+  return tasks.length ? Math.round(tasks.filter(t=>t.status==="done").length/tasks.length*100) : 0;
+}
 async function loadProjects() {
-  const projectList = document.getElementById("projectList");
-  const projectMessage = document.getElementById("projectMessage");
-
-  projectList.innerHTML = "";
-  showMessage(projectMessage, "Loading projects...");
-
-  const { data, error } = await supabaseClient
-    .from("projects")
-    .select("id, title, description, created_at")
-    .order("created_at", { ascending: false })
-    .limit(100);
-
-  if (error) {
-    showMessage(projectMessage, error.message, true);
-    return;
+  const list=document.getElementById("projectList"),msg=document.getElementById("projectMessage");
+  list.innerHTML="";showMessage(msg,"Loading projects...");
+  const {data,error}=await supabaseClient.from("projects")
+    .select("id,title,description,created_at,owner_id")
+    .order("created_at",{ascending:false}).limit(100);
+  if(error){showMessage(msg,error.message,true);return;}
+  const {data:mine}=await supabaseClient.from("project_members").select("project_id").eq("user_id",currentUser.id);
+  const memberIds=new Set((mine||[]).map(x=>x.project_id));
+  showMessage(msg,data.length?"":"No projects yet. Create the first project and start building together.");
+  for(const project of data){
+    const card=document.createElement("article");card.className="project-card";
+    const top=document.createElement("div");top.className="project-card-top";
+    const title=document.createElement("h3");title.textContent=project.title;
+    const tag=document.createElement("span");tag.className="project-tag";tag.textContent=project.owner_id===currentUser.id?"Owner":memberIds.has(project.id)?"Joined":"Open to join";
+    top.append(title,tag);
+    const desc=document.createElement("p");desc.textContent=project.description||"A new collaborative project.";
+    const actions=document.createElement("div");actions.className="project-card-actions";
+    if(memberIds.has(project.id)||project.owner_id===currentUser.id){
+      actions.append(makeProjectButton("Open workspace","primary-button",()=>openProject(project)));
+    }else{
+      actions.append(makeProjectButton("Join project","secondary-button",async()=>{
+        const b=actions.querySelector("button");b.disabled=true;b.textContent="Joining…";
+        const result=await supabaseClient.from("project_members").insert({project_id:project.id,user_id:currentUser.id,member_role:"member"});
+        if(result.error&&result.error.code!=="23505"){showMessage(msg,"Could not join: "+result.error.message,true);b.disabled=false;b.textContent="Join project";return;}
+        await loadProjects();
+      }));
+    }
+    card.append(top,desc,actions);list.append(card);
   }
-
-  showMessage(
-    projectMessage,
-    data.length ? "" : "No projects have been created yet."
-  );
-
-  data.forEach((project) => {
-    const card = document.createElement("article");
-    card.className = "item-card";
-
-    const heading = document.createElement("h3");
-    heading.textContent = project.title;
-
-    const description = document.createElement("p");
-    description.textContent =
-      project.description || "No description provided.";
-
-    card.append(heading, description);
-    projectList.appendChild(card);
+}
+async function openProject(project){
+  activeProjectId=project.id;activeProject=project;
+  document.getElementById("projectWorkspace").hidden=false;
+  document.getElementById("projectBrowse").hidden=true;
+  document.getElementById("workspaceTitle").textContent=project.title;
+  document.getElementById("workspaceDescription").textContent=project.description||"Project workspace";
+  await loadProjectWorkspace();
+}
+async function loadProjectWorkspace(){
+  if(!activeProjectId)return;
+  const [membersRes,tasksRes,milesRes]=await Promise.all([
+    supabaseClient.from("project_members").select("user_id,member_role,profiles(id,full_name,avatar_url)").eq("project_id",activeProjectId),
+    supabaseClient.from("project_tasks").select("*").eq("project_id",activeProjectId).order("created_at",{ascending:false}),
+    supabaseClient.from("project_milestones").select("*").eq("project_id",activeProjectId).order("due_date",{ascending:true})
+  ]);
+  const msg=document.getElementById("workspaceMessage");
+  const err=membersRes.error||tasksRes.error||milesRes.error;
+  if(err){showMessage(msg,"Workspace could not load: "+err.message,true);return;}
+  activeProjectMembers=membersRes.data||[];
+  const tasks=tasksRes.data||[],milestones=milesRes.data||[];
+  const done=tasks.filter(t=>t.status==="done").length;
+  const percent=projectProgress(tasks);
+  document.getElementById("workspaceProgress").textContent=percent+"%";
+  document.getElementById("workspaceProgressBar").style.width=percent+"%";
+  document.getElementById("workspaceTaskStats").textContent=done+" of "+tasks.length+" tasks completed";
+  const memberSelect=document.getElementById("taskAssignee");
+  memberSelect.innerHTML='<option value="">Unassigned</option>';
+  activeProjectMembers.forEach(m=>{const o=document.createElement("option");o.value=m.user_id;o.textContent=m.profiles?.full_name||"Project member";memberSelect.append(o);});
+  const milestoneSelect=document.getElementById("taskMilestone");
+  milestoneSelect.innerHTML='<option value="">No milestone</option>';
+  milestones.forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=m.title;milestoneSelect.append(o);});
+  const taskList=document.getElementById("workspaceTasks");taskList.innerHTML="";
+  ["todo","in_progress","done"].forEach(status=>{
+    const group=document.createElement("section");group.className="task-column";
+    const heading=document.createElement("h4");heading.textContent=({todo:"To do",in_progress:"In progress",done:"Completed"})[status];
+    const count=document.createElement("span");count.className="task-count";count.textContent=tasks.filter(t=>t.status===status).length;heading.append(count);group.append(heading);
+    tasks.filter(t=>t.status===status).forEach(task=>{
+      const card=document.createElement("article");card.className="task-card";
+      const title=document.createElement("strong");title.textContent=task.title;
+      const desc=document.createElement("p");desc.textContent=task.description||"No additional details";
+      const assigned=activeProjectMembers.find(m=>m.user_id===task.assignee_id);
+      const meta=document.createElement("small");meta.textContent=(assigned?.profiles?.full_name||"Unassigned")+(task.due_date?" · Due "+task.due_date:"");
+      const controls=document.createElement("div");controls.className="task-card-actions";
+      const statusSelect=document.createElement("select");statusSelect.setAttribute("aria-label","Task progress");
+      [["todo","To do"],["in_progress","In progress"],["done","Completed"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;o.selected=v===task.status;statusSelect.append(o);});
+      statusSelect.addEventListener("change",async()=>{
+        statusSelect.disabled=true;
+        const update=await supabaseClient.from("project_tasks").update({status:statusSelect.value}).eq("id",task.id);
+        if(update.error){showMessage(msg,"Progress update failed: "+update.error.message,true);statusSelect.value=task.status;}
+        else await loadProjectWorkspace();
+        statusSelect.disabled=false;
+      });
+      controls.append(statusSelect);card.append(title,desc,meta,controls);group.append(card);
+    });
+    taskList.append(group);
   });
+  const mileList=document.getElementById("workspaceMilestones");mileList.innerHTML="";
+  milestones.forEach(m=>{
+    const row=document.createElement("article");row.className="milestone-card";
+    const title=document.createElement("strong");title.textContent=m.title;
+    const date=document.createElement("small");date.textContent=m.due_date?"Target: "+m.due_date:"No target date";
+    const status=document.createElement("select");status.setAttribute("aria-label","Milestone status");
+    [["upcoming","Upcoming"],["in_progress","In progress"],["completed","Completed"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;o.selected=m.status===v;status.append(o);});
+    status.addEventListener("change",async()=>{status.disabled=true;const res=await supabaseClient.from("project_milestones").update({status:status.value}).eq("id",m.id);if(res.error){showMessage(msg,res.error.message,true);status.value=m.status;}else await loadProjectWorkspace();status.disabled=false;});
+    row.append(title,date,status);mileList.append(row);
+  });
+  document.getElementById("workspaceMemberCount").textContent=activeProjectMembers.length+" members";
+  showMessage(msg,"Workspace updated.");
+}
+async function createProjectTask(event){
+  event.preventDefault();const title=document.getElementById("taskTitle").value.trim();
+  if(!title||!activeProjectId)return;
+  const button=event.submitter;button.disabled=true;
+  const {error}=await supabaseClient.from("project_tasks").insert({
+    project_id:activeProjectId,title,description:document.getElementById("taskDescription").value.trim(),
+    assignee_id:document.getElementById("taskAssignee").value||null,
+    milestone_id:document.getElementById("taskMilestone").value||null,
+    due_date:document.getElementById("taskDueDate").value||null,created_by:currentUser.id
+  });
+  button.disabled=false;
+  if(error){showMessage(document.getElementById("workspaceMessage"),"Task could not be created: "+error.message,true);return;}
+  event.target.reset();await loadProjectWorkspace();
+}
+async function createProjectMilestone(event){
+  event.preventDefault();if(!activeProjectId)return;
+  const button=event.submitter;button.disabled=true;
+  const {error}=await supabaseClient.from("project_milestones").insert({
+    project_id:activeProjectId,title:document.getElementById("milestoneTitle").value.trim(),
+    description:document.getElementById("milestoneDescription").value.trim(),
+    due_date:document.getElementById("milestoneDueDate").value||null,created_by:currentUser.id
+  });
+  button.disabled=false;
+  if(error){showMessage(document.getElementById("workspaceMessage"),"Milestone could not be created: "+error.message,true);return;}
+  event.target.reset();await loadProjectWorkspace();
+}
+async function inviteProjectMember(){
+  const email=document.getElementById("inviteMemberEmail").value.trim().toLowerCase();
+  const message=document.getElementById("workspaceMessage");
+  if(!email)return;
+  const {data,error}=await supabaseClient.from("profiles").select("id,full_name").eq("approval_status","approved");
+  if(error){showMessage(message,error.message,true);return;}
+  const match=(data||[]).find(p=>p.email?.toLowerCase()===email);
+  if(!match){showMessage(message,"Use the member's account ID for now; email lookup is not available in the public profile table.",true);return;}
+  const result=await supabaseClient.from("project_members").insert({project_id:activeProjectId,user_id:match.id,member_role:"member"});
+  if(result.error){showMessage(message,result.error.message,true);return;}
+  document.getElementById("inviteMemberEmail").value="";await loadProjectWorkspace();
 }
 
 
@@ -602,60 +714,14 @@ async function sendDirectMessage(event){
  if(error){showMessage(document.getElementById("messagesMessage"),"Message not sent: "+error.message,true);return;}input.value="";await loadChatMessages();await loadConversations();
 }
 async function createProject(event) {
-  event.preventDefault();
-
-  if (!currentUser || !currentProfile) return;
-
-  if (
-    currentProfile.role !== "designer" &&
-    currentProfile.role !== "admin"
-  ) {
-    showMessage(
-      document.getElementById("projectMessage"),
-      "Only approved designers can create projects.",
-      true
-    );
-    return;
-  }
-
-  const title = document.getElementById("projectTitle").value.trim();
-  const description = document
-    .getElementById("projectDescription")
-    .value.trim();
-
-  if (!title) return;
-  if (title.length > 100 || description.length > 1000) {
-    showMessage(document.getElementById("projectMessage"), "Please keep the title under 100 characters and description under 1,000.", true);
-    return;
-  }
-
-  const submitButton = document.querySelector("#projectForm button[type='submit']");
-  if (submitButton.disabled) return;
-  submitButton.disabled = true;
-  const { error } = await supabaseClient.from("projects").insert({
-    title,
-    description,
-    owner_id: currentUser.id
-  });
-
-  if (error) {
-    submitButton.disabled = false;
-    showMessage(
-      document.getElementById("projectMessage"),
-      error.message,
-      true
-    );
-    return;
-  }
-
-  submitButton.disabled = false;
-  document.getElementById("projectForm").reset();
-  showMessage(
-    document.getElementById("projectMessage"),
-    "Project created successfully."
-  );
-
-  await loadProjects();
+ event.preventDefault();if(!currentUser||!currentProfile||currentProfile.approval_status!=="approved")return;
+ const title=document.getElementById("projectTitle").value.trim(),description=document.getElementById("projectDescription").value.trim();
+ if(!title||title.length>100||description.length>1000)return;
+ const button=document.querySelector("#projectForm button[type='submit']");if(button.disabled)return;button.disabled=true;
+ const {error}=await supabaseClient.from("projects").insert({title,description,owner_id:currentUser.id});
+ button.disabled=false;
+ if(error){showMessage(document.getElementById("projectMessage"),error.message,true);return;}
+ document.getElementById("projectForm").reset();showMessage(document.getElementById("projectMessage"),"Project created. Your workspace is ready.");await loadProjects();
 }
 
 function startApp() {
@@ -734,10 +800,10 @@ document.getElementById("email").addEventListener("input", () => {
 document.getElementById("pendingSignOut").addEventListener("click", signOut);
 document.getElementById("signOutButton").addEventListener("click", signOut);
 
-document.getElementById("projectForm").addEventListener(
-  "submit",
-  createProject
-);
+document.getElementById("projectForm").addEventListener("submit", createProject);
+document.getElementById("taskForm").addEventListener("submit", createProjectTask);
+document.getElementById("milestoneForm").addEventListener("submit", createProjectMilestone);
+document.getElementById("backToProjects").addEventListener("click",()=>{document.getElementById("projectWorkspace").hidden=true;document.getElementById("projectBrowse").hidden=false;activeProjectId=null;activeProject=null;loadProjects();});
 document.getElementById("avatarInput").addEventListener("change", uploadProfileAvatar);
 document.getElementById("memberSearch").addEventListener("input", event => {
  const term=event.target.value.trim().toLowerCase();
