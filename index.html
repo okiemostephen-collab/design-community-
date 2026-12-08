@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="css/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js" defer></script>
-  <script src="js/app.js?v=signin-script-fix-20261208-2" defer></script>
+  <script src="js/app.js?v=persistent-navigation-20261208-1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -71,12 +71,14 @@
         <button id="signOutButton" class="secondary-button" type="button">Sign out</button>
       </div>
 
-      <nav class="main-nav" aria-label="Main navigation">
-        <button class="nav-button active" data-view="community" type="button">Community</button>
-        <button class="nav-button" data-view="projects" type="button">Projects</button>
-        <button class="nav-button" data-view="messages" type="button">Messages</button>
-        <button class="nav-button" data-view="profile" type="button">Profile</button>
-        <button id="adminNav" class="nav-button" data-view="admin" type="button">Admin</button>
+      <nav class="main-nav" id="mainNavigation" aria-label="Main navigation">
+        <div class="nav-scroll" role="group" aria-label="Community sections">
+          <button class="nav-button active" data-view="community" type="button" aria-current="page">Community</button>
+          <button class="nav-button" data-view="projects" type="button">Projects</button>
+          <button class="nav-button" data-view="messages" type="button">Messages</button>
+          <button class="nav-button" data-view="profile" type="button">Profile</button>
+          <button id="adminNav" class="nav-button" data-view="admin" type="button">Admin</button>
+        </div>
       </nav>
 
       <section id="communityView" class="view panel">
