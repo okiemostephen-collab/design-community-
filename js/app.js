@@ -232,7 +232,7 @@ function showDashboard(user, profile) {
   renderAvatar(document.getElementById("profileAvatar"), profile.avatar_url);
 
   document.getElementById("projectForm").hidden =
-    profile.role !== "designer" && profile.role !== "admin";
+    profile.approval_status !== "approved";
 
   const adminNav = document.getElementById("adminNav");
   const isAdmin = String(profile.role || "").trim().toLowerCase() === "admin";
@@ -366,6 +366,7 @@ function switchView(viewName, options = {}) {
   }
   if (viewName !== "messages") document.querySelector(".message-layout")?.classList.remove("chat-open");
   if (viewName === "admin") loadAdminMembers();
+  if (viewName === "projects") { loadProjects(); loadMyWork(); loadProjectNotifications(); }
   if (viewName === "messages") { loadPeople(); loadConversations(); }
   else if (messageChannel) {
     supabaseClient.removeChannel(messageChannel);
@@ -489,6 +490,7 @@ async function loadProjectWorkspace(){
   });
   document.getElementById("workspaceMemberCount").textContent=activeProjectMembers.length+" members";
   showMessage(msg,"Workspace updated.");
+  await loadProjectExtras();
 }
 async function createProjectTask(event){
   event.preventDefault();const title=document.getElementById("taskTitle").value.trim();
@@ -529,6 +531,81 @@ async function inviteProjectMember(){
   document.getElementById("inviteMemberEmail").value="";await loadProjectWorkspace();
 }
 
+
+async function loadMyWork(){
+ const host=document.getElementById("myWorkList");if(!host||!currentUser)return;
+ host.innerHTML="<p class='muted'>Loading your tasks…</p>";
+ const {data:tasks,error}=await supabaseClient.from("project_tasks").select("*").eq("assignee_id",currentUser.id).order("due_date",{ascending:true}).limit(100);
+ if(error){host.textContent="Could not load your tasks: "+error.message;return;}
+ const ids=[...new Set((tasks||[]).map(t=>t.project_id))];
+ const {data:projects}=ids.length?await supabaseClient.from("projects").select("id,title").in("id",ids):{data:[]};
+ const byId=new Map((projects||[]).map(p=>[p.id,p]));
+ host.innerHTML="";
+ const today=new Date().toISOString().slice(0,10);
+ const overdue=(tasks||[]).filter(t=>t.status!=="done"&&t.due_date&&t.due_date<today).length;
+ const pending=(tasks||[]).filter(t=>t.status!=="done").length;
+ document.getElementById("myWorkStats").textContent=tasks.length+" assigned · "+pending+" active · "+overdue+" overdue";
+ if(!tasks?.length){host.innerHTML="<p class='muted'>No tasks assigned to you yet. When a project team assigns work to you, it will appear here.</p>";return;}
+ tasks.forEach(task=>{
+  const card=document.createElement("article");card.className="my-task-card";
+  const title=document.createElement("strong");title.textContent=task.title;
+  const project=document.createElement("small");project.textContent=byId.get(task.project_id)?.title||"Project";
+  const due=document.createElement("small");due.textContent=task.due_date?(task.due_date<today&&task.status!=="done"?"Overdue · ":"Due · ")+task.due_date:"No due date";
+  const status=document.createElement("select");status.setAttribute("aria-label","Update your task progress");
+  [["todo","To do"],["in_progress","In progress"],["done","Completed"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;o.selected=v===task.status;status.append(o);});
+  status.addEventListener("change",async()=>{status.disabled=true;const r=await supabaseClient.from("project_tasks").update({status:status.value}).eq("id",task.id);status.disabled=false;if(r.error){status.value=task.status;alert("Could not update task: "+r.error.message);return;}await loadMyWork();if(activeProjectId===task.project_id)await loadProjectWorkspace();});
+  card.append(title,project,due,status);host.append(card);
+ });
+}
+async function loadProjectNotifications(){
+ const host=document.getElementById("projectNotifications");if(!host||!currentUser)return;
+ const {data,error}=await supabaseClient.from("project_notifications").select("id,message,created_at,read_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
+ host.innerHTML="";
+ if(error){host.textContent="Notifications unavailable: "+error.message;return;}
+ if(!data?.length){host.innerHTML="<p class='muted'>No project notifications yet.</p>";return;}
+ data.forEach(n=>{
+  const row=document.createElement("article");row.className="project-notification"+(n.read_at?"":" unread");
+  const message=document.createElement("span");message.textContent=n.message;
+  const time=document.createElement("small");time.textContent=new Date(n.created_at).toLocaleString();
+  row.append(message,time);
+  if(!n.read_at){const b=makeProjectButton("Mark read","secondary-button",async()=>{b.disabled=true;const r=await supabaseClient.from("project_notifications").update({read_at:new Date().toISOString()}).eq("id",n.id);if(r.error){b.disabled=false;return;}loadProjectNotifications();});row.append(b);}
+  host.append(row);
+ });
+}
+async function loadProjectExtras(){
+ if(!activeProjectId)return;
+ const [comments,files,activity]=await Promise.all([
+  supabaseClient.from("project_comments").select("id,user_id,content,created_at,profiles(full_name)").eq("project_id",activeProjectId).order("created_at",{ascending:false}).limit(50),
+  supabaseClient.from("project_files").select("*").eq("project_id",activeProjectId).order("created_at",{ascending:false}).limit(50),
+  supabaseClient.from("project_activity").select("id,summary,event_type,created_at,profiles(full_name)").eq("project_id",activeProjectId).order("created_at",{ascending:false}).limit(30)
+ ]);
+ const commentHost=document.getElementById("projectCommentList");commentHost.innerHTML="";
+ if(comments.error){commentHost.textContent=comments.error.message;}else if(!comments.data.length){commentHost.innerHTML="<p class='muted'>No discussion yet. Start the conversation.</p>";}
+ else comments.data.forEach(c=>{const row=document.createElement("article");row.className="project-comment";const who=document.createElement("strong");who.textContent=c.profiles?.full_name||"Project member";const body=document.createElement("p");body.textContent=c.content;const time=document.createElement("small");time.textContent=new Date(c.created_at).toLocaleString();row.append(who,body,time);commentHost.append(row);});
+ const fileHost=document.getElementById("projectFileList");fileHost.innerHTML="";
+ if(files.error){fileHost.textContent=files.error.message;}else if(!files.data.length){fileHost.innerHTML="<p class='muted'>No shared files yet.</p>";}
+ else files.data.forEach(f=>{const row=document.createElement("article");row.className="project-file-row";const name=document.createElement("span");name.textContent=f.file_name;const size=document.createElement("small");size.textContent=(f.size_bytes/1024).toFixed(0)+" KB";const open=makeProjectButton("Open","secondary-button",async()=>{const r=await supabaseClient.storage.from("project-files").createSignedUrl(f.storage_path,60);if(r.error){alert(r.error.message);return;}window.open(r.data.signedUrl,"_blank","noopener");});row.append(name,size,open);fileHost.append(row);});
+ const activityHost=document.getElementById("projectActivityList");activityHost.innerHTML="";
+ if(activity.error){activityHost.textContent=activity.error.message;}else if(!activity.data.length){activityHost.innerHTML="<p class='muted'>Project activity will appear here.</p>";}
+ else activity.data.forEach(a=>{const row=document.createElement("article");row.className="project-activity-row";const summary=document.createElement("span");summary.textContent=a.summary;const time=document.createElement("small");time.textContent=new Date(a.created_at).toLocaleString();row.append(summary,time);activityHost.append(row);});
+}
+async function addProjectComment(event){
+ event.preventDefault();const input=document.getElementById("projectCommentInput"),content=input.value.trim();if(!content||!activeProjectId)return;
+ const button=event.submitter;button.disabled=true;const {error}=await supabaseClient.from("project_comments").insert({project_id:activeProjectId,user_id:currentUser.id,content});button.disabled=false;
+ if(error){showMessage(document.getElementById("workspaceMessage"),"Comment failed: "+error.message,true);return;}input.value="";await loadProjectExtras();
+}
+async function uploadProjectFile(event){
+ event.preventDefault();const input=document.getElementById("projectFileInput"),file=input.files?.[0];if(!file||!activeProjectId)return;
+ const allowed=["image/jpeg","image/png","image/webp","application/pdf","text/plain","application/zip","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.openxmlformats-officedocument.presentationml.presentation"];
+ if(!allowed.includes(file.type)||file.size>20*1024*1024){showMessage(document.getElementById("workspaceMessage"),"Choose an allowed document or image up to 20 MB.",true);return;}
+ const button=event.submitter;button.disabled=true;const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=activeProjectId+"/"+Date.now()+"-"+safeName;
+ const upload=await supabaseClient.storage.from("project-files").upload(path,file,{upsert:false,contentType:file.type});
+ if(upload.error){button.disabled=false;showMessage(document.getElementById("workspaceMessage"),"Upload failed: "+upload.error.message,true);return;}
+ const record=await supabaseClient.from("project_files").insert({project_id:activeProjectId,uploaded_by:currentUser.id,file_name:file.name,storage_path:path,mime_type:file.type,size_bytes:file.size});
+ button.disabled=false;
+ if(record.error){await supabaseClient.storage.from("project-files").remove([path]);showMessage(document.getElementById("workspaceMessage"),"File record failed: "+record.error.message,true);return;}
+ input.value="";await loadProjectExtras();
+}
 
 async function loadAdminMembers() {
   const list = document.getElementById("adminMemberList");
@@ -803,6 +880,8 @@ document.getElementById("signOutButton").addEventListener("click", signOut);
 document.getElementById("projectForm").addEventListener("submit", createProject);
 document.getElementById("taskForm").addEventListener("submit", createProjectTask);
 document.getElementById("milestoneForm").addEventListener("submit", createProjectMilestone);
+document.getElementById("projectCommentForm").addEventListener("submit",addProjectComment);
+document.getElementById("projectFileForm").addEventListener("submit",uploadProjectFile);
 document.getElementById("backToProjects").addEventListener("click",()=>{document.getElementById("projectWorkspace").hidden=true;document.getElementById("projectBrowse").hidden=false;activeProjectId=null;activeProject=null;loadProjects();});
 document.getElementById("avatarInput").addEventListener("change", uploadProfileAvatar);
 document.getElementById("memberSearch").addEventListener("input", event => {
