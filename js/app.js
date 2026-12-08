@@ -56,7 +56,7 @@ function setAuthMode(mode) {
 async function loadProfile(user) {
   const { data, error } = await supabaseClient
     .from("profiles")
-    .select("id, full_name, role, approval_status")
+    .select("id, full_name, role, approval_status, avatar_url")
     .eq("id", user.id)
     .single();
 
@@ -81,6 +81,7 @@ function showDashboard(user, profile) {
   document.getElementById("profileRole").textContent = profile.role;
   document.getElementById("profileApproval").textContent =
     profile.approval_status;
+  renderAvatar(document.getElementById("profileAvatar"), profile.avatar_url);
 
   document.getElementById("projectForm").hidden =
     profile.role !== "designer" && profile.role !== "admin";
@@ -209,9 +210,8 @@ function switchView(viewName) {
     button.classList.toggle("active", button.dataset.view === viewName);
   });
 
-  if (viewName === "admin") {
-    loadAdminMembers();
-  }
+  if (viewName === "admin") loadAdminMembers();
+  if (viewName === "messages") { loadPeople(); loadConversations(); }
 }
 
 async function loadProjects() {
@@ -367,7 +367,67 @@ async function loadAdminMembers() {
   list.appendChild(selfNote);
 }
 
-async function createProject(event) {
+
+const defaultAvatar = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="50" fill="#e9edf8"/><circle cx="50" cy="37" r="18" fill="#aab5ce"/><path d="M17 94c3-22 16-33 33-33s30 11 33 33" fill="#aab5ce"/></svg>');
+let activeChatUser = null, messageChannel = null, peopleCache = [];
+function renderAvatar(img,url){if(img) img.src=url||defaultAvatar;}
+async function uploadProfileAvatar(event){
+ const file=event.target.files?.[0], msg=document.getElementById("avatarMessage"); if(!file||!currentUser)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showMessage(msg,"Choose a JPG, PNG or WEBP image.",true);event.target.value="";return;}
+ if(file.size>5*1024*1024){showMessage(msg,"The image must be 5 MB or smaller.",true);event.target.value="";return;}
+ showMessage(msg,"Uploading your picture...");
+ const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg", path=currentUser.id+"/profile."+ext;
+ const {error:upErr}=await supabaseClient.storage.from("avatars").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+ if(upErr){showMessage(msg,"Upload failed: "+upErr.message,true);return;}
+ const {data}=supabaseClient.storage.from("avatars").getPublicUrl(path), url=data.publicUrl+"?v="+Date.now();
+ const {error}=await supabaseClient.from("profiles").update({avatar_url:url}).eq("id",currentUser.id);
+ if(error){showMessage(msg,"Picture uploaded, but profile update failed: "+error.message,true);return;}
+ currentProfile.avatar_url=url;renderAvatar(document.getElementById("profileAvatar"),url);showMessage(msg,"Profile picture updated.");event.target.value="";
+}
+async function loadPeople(){
+ const box=document.getElementById("memberSearchResults");if(!box||!currentUser)return;box.textContent="Loading members...";
+ const {data,error}=await supabaseClient.from("profiles").select("id,full_name,role,avatar_url").eq("approval_status","approved").neq("id",currentUser.id).order("full_name");
+ if(error){box.textContent="Could not load members: "+error.message;return;}peopleCache=data||[];renderPeople(peopleCache);
+}
+function renderPeople(people){
+ const box=document.getElementById("memberSearchResults");if(!box)return;box.innerHTML="";
+ if(!people.length){box.textContent="No matching members found.";return;}
+ people.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="person-row";const img=document.createElement("img");img.className="avatar-image small-avatar";renderAvatar(img,p.avatar_url);const span=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=p.full_name||"Community member";small.textContent=p.role||"Member";span.append(strong,small);b.append(img,span);b.addEventListener("click",()=>openConversation(p));box.append(b);});
+}
+async function loadConversations(){
+ const box=document.getElementById("conversationList");if(!box||!currentUser)return;
+ const {data,error}=await supabaseClient.from("direct_messages").select("sender_id,recipient_id,content,created_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(250);
+ if(error){box.textContent="Could not load conversations: "+error.message;return;}
+ const latest=new Map();(data||[]).forEach(m=>{const id=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;if(!latest.has(id))latest.set(id,m);});
+ const ids=[...latest.keys()];box.innerHTML="";if(!ids.length){box.textContent="Your conversations will appear here.";return;}
+ const {data:users,error:userErr}=await supabaseClient.from("profiles").select("id,full_name,role,avatar_url").in("id",ids);
+ if(userErr){box.textContent="Could not load conversation members.";return;}
+ const byId=new Map((users||[]).map(p=>[p.id,p]));
+ ids.forEach(id=>{const p=byId.get(id);if(!p)return;const b=document.createElement("button");b.type="button";b.className="person-row";const img=document.createElement("img");img.className="avatar-image small-avatar";renderAvatar(img,p.avatar_url);const span=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=p.full_name||"Community member";small.textContent=latest.get(id).content.slice(0,55);span.append(strong,small);b.append(img,span);b.addEventListener("click",()=>openConversation(p));box.append(b);});
+}
+async function openConversation(person){
+ activeChatUser=person;document.getElementById("chatEmpty").hidden=true;document.getElementById("chatActive").hidden=false;document.getElementById("chatName").textContent=person.full_name||"Community member";renderAvatar(document.getElementById("chatAvatar"),person.avatar_url);
+ await loadChatMessages();if(messageChannel)await supabaseClient.removeChannel(messageChannel);
+ const selectedId=person.id;
+ messageChannel=supabaseClient.channel("dm-"+currentUser.id+"-"+selectedId).on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages"},payload=>{const m=payload.new;if(activeChatUser?.id===selectedId&&((m.sender_id===currentUser.id&&m.recipient_id===selectedId)||(m.sender_id===selectedId&&m.recipient_id===currentUser.id))){appendChatMessage(m);loadConversations();}}).subscribe();
+}
+async function loadChatMessages(){
+ if(!activeChatUser)return;const area=document.getElementById("chatMessages");area.textContent="Loading messages...";
+ const other=activeChatUser.id;
+ const {data,error}=await supabaseClient.from("direct_messages").select("id,sender_id,recipient_id,content,created_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+other+"),and(sender_id.eq."+other+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(500);
+ if(error){area.textContent="Could not load messages: "+error.message;return;}area.innerHTML="";(data||[]).forEach(appendChatMessage);area.scrollTop=area.scrollHeight;
+}
+function appendChatMessage(m){
+ const area=document.getElementById("chatMessages");if(!area||!activeChatUser||area.querySelector('[data-message-id="'+m.id+'"]'))return;
+ const b=document.createElement("div");b.className="chat-bubble"+(m.sender_id===currentUser.id?" mine":"");b.dataset.messageId=m.id;
+ const body=document.createElement("div"),time=document.createElement("small");body.textContent=m.content;time.textContent=new Date(m.created_at).toLocaleString();b.append(body,time);area.append(b);area.scrollTop=area.scrollHeight;
+}
+async function sendDirectMessage(event){
+ event.preventDefault();const input=document.getElementById("messageInput"),btn=document.getElementById("sendMessageButton"),content=input.value.trim();if(!content||!activeChatUser)return;
+ btn.disabled=true;const {error}=await supabaseClient.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:activeChatUser.id,content});btn.disabled=false;
+ if(error){showMessage(document.getElementById("messagesMessage"),"Message not sent: "+error.message,true);return;}input.value="";await loadChatMessages();await loadConversations();
+}
+\nasync function createProject(event) {
   event.preventDefault();
 
   if (!currentUser || !currentProfile) return;
@@ -485,6 +545,12 @@ document.getElementById("projectForm").addEventListener(
   "submit",
   createProject
 );
+document.getElementById("avatarInput").addEventListener("change", uploadProfileAvatar);
+document.getElementById("memberSearch").addEventListener("input", event => {
+ const term=event.target.value.trim().toLowerCase();
+ renderPeople(peopleCache.filter(p=>(p.full_name||"").toLowerCase().includes(term)));
+});
+document.getElementById("messageForm").addEventListener("submit", sendDirectMessage);
 
 document.querySelectorAll(".nav-button").forEach((button) => {
   button.addEventListener("click", () => {
