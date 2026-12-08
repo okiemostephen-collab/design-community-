@@ -952,3 +952,21 @@ body.dashboard-active .nav-button.active{background:#172554;border-color:#172554
   .community-shortcuts{grid-template-columns:1fr}
   .community-shortcut{padding:15px}
 }
+
+
+/* STEVE CONNECT — stronger typography and readable text across every page */
+:root{--text:#182238;--muted:#56627a}
+body{color:#182238;font-weight:500;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4,h5,h6,.welcome-row h1,.section-heading h2,.project-card h3,.workspace-section-title{color:#111c35;font-weight:800;letter-spacing:-.02em}
+p{font-weight:500}
+.muted,.section-heading .muted,.project-card p,.admin-member-details p,.profile-detail p{color:#56627a!important;font-weight:600}
+.eyebrow,.guide-kicker{color:#354fbd;font-weight:800;letter-spacing:1.25px}
+label,.workspace-form label,.admin-member-details strong{color:#202b43;font-weight:750}
+button,.nav-button,.tab,.primary-button,.secondary-button,.text-action,.admin-save-button{font-weight:750}
+input,textarea,select{color:#182238;font-weight:550}
+input::placeholder,textarea::placeholder{color:#68748b;opacity:1;font-weight:500}
+.item-card p,.task-card p,.task-card small,.project-comment small,.project-activity-row small,.my-task-card small,.project-file-row small,.admin-member-details small,.status{color:#56627a;font-weight:600}
+body.dashboard-active{--text:#182238;--muted:#56627a;color:#182238}
+body.dashboard-active h1,body.dashboard-active h2,body.dashboard-active h3,body.dashboard-active h4,body.dashboard-active .section-heading h2,body.dashboard-active .profile-detail strong{color:#111c35;font-weight:800}
+body.dashboard-active .muted,body.dashboard-active .project-card p,body.dashboard-active .workspace-progress span,body.dashboard-active .workspace-progress small,body.dashboard-active .task-card p,body.dashboard-active .task-card small,body.dashboard-active .project-comment small,body.dashboard-active .project-activity-row small{color:#56627a!important;font-weight:600}
+body.dashboard-active .community-shortcut span{color:#56627a;font-weight:600}
