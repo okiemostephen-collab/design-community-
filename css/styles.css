@@ -677,3 +677,55 @@ button,input,textarea,select{max-width:100%}
   html{scroll-behavior:auto}
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* STEVE CONNECT MOBILE NAV + MESSAGING EXPERIENCE */
+#adminNav[aria-hidden="true"]{display:none!important}
+body.is-admin #adminNav[aria-hidden="false"]{display:inline-flex!important}
+.nav-scroll{scrollbar-width:thin;scrollbar-color:#aeb8dc transparent}
+.nav-button{flex:0 0 auto;white-space:nowrap}
+.message-layout{align-items:stretch}
+.message-sidebar{display:flex;flex-direction:column;gap:9px}
+.message-sidebar>label{font-weight:750;color:#293451}
+#memberSearch{width:100%;min-height:46px;border-radius:13px;padding:11px 14px;background:#f8f9ff;border:1px solid #e1e6f2}
+.conversation-title{margin:18px 0 0;padding-top:15px;border-top:1px solid #edf0f7;font-size:13px;letter-spacing:.02em;text-transform:uppercase;color:#68738d}
+.people-list{max-height:260px;overflow-y:auto;overscroll-behavior:contain;padding-right:3px}
+.person-row{min-height:62px;border:1px solid #edf0f7;background:#fff;transition:background .18s ease,border-color .18s ease}
+.person-row:focus-visible,.nav-button:focus-visible,.chat-back-button:focus-visible{outline:3px solid rgba(65,105,245,.28);outline-offset:2px}
+.chat-panel{min-height:500px;display:flex;flex-direction:column;background:linear-gradient(180deg,#fff 0%,#fbfcff 100%)}
+.chat-header{display:flex;align-items:center;gap:12px;min-height:66px;border-bottom:1px solid #edf0f7}
+.chat-person-heading{min-width:0}
+.chat-person-heading strong{display:block;overflow-wrap:anywhere}
+.chat-back-button{display:none;border:0;border-radius:11px;padding:9px 11px;background:#eef1ff;color:#344b9a;font-weight:750}
+.chat-messages{flex:1;min-height:300px;max-height:560px;padding:20px 8px;gap:13px;scroll-behavior:smooth}
+.chat-bubble{max-width:min(78%,520px);padding:12px 15px;box-shadow:0 2px 8px rgba(30,45,90,.045)}
+.chat-bubble small{font-size:10px;letter-spacing:.01em}
+.chat-compose{align-items:flex-end;gap:10px;padding-top:14px}
+.chat-compose textarea{min-height:48px;max-height:140px;resize:vertical;border:1px solid #e1e6f2;border-radius:14px;padding:12px 14px;background:#fff}
+.chat-compose .primary-button{min-height:48px;min-width:94px;border-radius:13px}
+@media(max-width:800px){
+  .main-nav{position:relative;top:auto;overflow:visible;padding:10px;margin:0 0 15px;border:1px solid #e6eaf4;border-radius:17px;background:rgba(255,255,255,.96)}
+  .nav-scroll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;overflow:visible;padding:0}
+  .nav-button{width:100%;min-width:0;justify-content:flex-start;min-height:48px;padding:9px 12px;border-radius:13px;font-size:13px}
+  .nav-button span{overflow:hidden;text-overflow:ellipsis}
+  .nav-mark{width:24px;height:24px;flex:0 0 24px}
+  .message-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-height:0}
+  .message-sidebar{max-height:none;overflow:visible;padding:14px}
+  .people-list{max-height:220px}
+  .chat-panel{display:none;min-height:calc(100dvh - 220px);padding:14px}
+  .message-layout.chat-open .message-sidebar{display:none}
+  .message-layout.chat-open .chat-panel{display:flex}
+  .message-layout.chat-open .chat-back-button{display:inline-flex;align-items:center;gap:5px}
+  .chat-messages{min-height:calc(100dvh - 410px);max-height:calc(100dvh - 330px);padding:16px 3px}
+  .chat-bubble{max-width:88%}
+  .chat-compose{flex-direction:row;align-items:flex-end}
+  .chat-compose textarea{min-width:0;flex:1}
+  .chat-compose .primary-button{width:auto;flex:0 0 auto}
+}
+@media(max-width:420px){
+  .nav-button{font-size:12px;padding:8px 9px;gap:7px}
+  .nav-mark{width:21px;height:21px;flex-basis:21px}
+  .chat-panel{padding:11px}
+  .chat-compose{gap:7px}
+  .chat-compose .primary-button{min-width:74px;padding-inline:12px}
+}
