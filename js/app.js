@@ -22,6 +22,7 @@ function showScreen(screen) {
   authSection.hidden = screen !== "auth";
   pendingSection.hidden = screen !== "pending";
   dashboardSection.hidden = screen !== "dashboard";
+  document.body.classList.toggle("dashboard-active", screen === "dashboard");
 }
 
 const EMAIL_SEND_LIMIT = 3;
