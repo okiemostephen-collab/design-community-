@@ -511,3 +511,85 @@ input,textarea,.admin-member-controls select{border-color:#e0e5f0;border-radius:
 .chat-empty:before{content:"";display:block;width:76px;height:62px;border-radius:18px;background-color:#f0f3ff;border:1px solid #e0e7fa;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'%3E%3Cpath d='M12 12h43a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H31L17 58v-10h-5a8 8 0 0 1-8-8V20a8 8 0 0 1 8-8Z' fill='%23dfe5ff'/%3E%3Cpath d='M20 27h31M20 35h22' stroke='%236b7ce0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:60px}
 @media(max-width:650px){.illustrated-heading{gap:12px}.heading-illustration{flex-basis:88px;width:88px;height:76px}.community-heading .heading-illustration{flex-basis:105px;width:105px;height:88px}.community-heading h2{font-size:26px}}
 @media(max-width:420px){.illustrated-heading{align-items:flex-start}.heading-illustration{flex-basis:64px;width:64px;height:62px;border-radius:14px}.community-heading .heading-illustration{flex-basis:76px;width:76px;height:68px}.community-heading h2{font-size:23px}.community-heading .muted{font-size:12px}.tab-guide-illustration{width:36px;height:34px}}
+
+
+/* STEVE CONNECT BRAND SYSTEM — December 2026 */
+:root{
+  --sc-navy:#080F2B;
+  --sc-blue:#087BFF;
+  --sc-violet:#8B35F5;
+  --sc-cyan:#16D9F5;
+  --sc-ink:#101936;
+  --sc-gradient:linear-gradient(115deg,var(--sc-blue),var(--sc-violet));
+}
+.topbar{
+  min-height:78px;
+  padding:12px clamp(18px,5vw,72px);
+  background:var(--sc-navy);
+  border-bottom:1px solid rgba(129,151,255,.18);
+  box-shadow:0 8px 28px rgba(8,15,43,.18);
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  color:#fff;
+  font-size:inherit;
+  line-height:1;
+}
+.brand-symbol{display:grid;place-items:center;width:62px;height:48px}
+.brand-symbol svg{display:block;width:100%;height:100%;overflow:visible}
+.brand-wordmark{display:flex;flex-direction:column;gap:1px;letter-spacing:2.3px;font-size:15px;font-weight:850}
+.brand-wordmark strong{font-weight:850}
+.status{color:#c4d2f5}
+.eyebrow{color:#386ff0}
+.primary-button,.upload-button{
+  background:var(--sc-gradient);
+}
+.primary-button:hover{background:linear-gradient(115deg,#0569df,#7627df)}
+.nav-scroll{
+  display:flex;align-items:center;gap:8px;min-width:max-content;
+}
+.main-nav{
+  display:block;overflow-x:auto;scrollbar-width:thin;
+  padding:9px 10px 13px;
+  border:1px solid #e5e9f7;border-radius:18px;
+  background:linear-gradient(110deg,#fff 0%,#f8f9ff 55%,#f6fbff 100%);
+  box-shadow:0 8px 24px rgba(16,31,77,.055);
+}
+.nav-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:8px 15px;border-radius:13px;
+  border:1px solid transparent;background:transparent;color:#58627b;
+  transition:background .18s ease,color .18s ease,transform .18s ease,border-color .18s ease;
+}
+.nav-button:hover{background:#f0f3ff;color:#263b8e;border-color:#e2e8ff}
+.nav-button.active{
+  color:#fff;background:var(--sc-navy);border-color:var(--sc-navy);
+  box-shadow:0 6px 16px rgba(8,15,43,.18);
+}
+.nav-mark{
+  width:30px;height:30px;flex:0 0 30px;
+  fill:none;stroke:url(#unused);stroke:#2478f5;stroke-width:2.8;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.nav-button:nth-child(2) .nav-mark{stroke:#167ff7}
+.nav-button:nth-child(3) .nav-mark{stroke:#8b35f5}
+.nav-button:nth-child(4) .nav-mark{stroke:#5368ef}
+.nav-button:nth-child(5) .nav-mark{stroke:#8b35f5}
+.nav-button.active .nav-mark{filter:drop-shadow(0 0 4px rgba(22,217,245,.35))}
+.nav-button.active span{color:#fff}
+.intro h1{color:var(--sc-navy)}
+.intro-tags span{background:linear-gradient(110deg,#edf3ff,#f4edff);color:#3d4da0;border:1px solid #e6e8ff}
+.panel{box-shadow:0 12px 36px rgba(8,15,43,.055)}
+.section-heading h2{letter-spacing:-.55px}
+@media(max-width:650px){
+  .topbar{min-height:68px}
+  .brand-symbol{width:52px;height:42px}
+  .brand-wordmark{font-size:12px;letter-spacing:1.8px}
+  .nav-button{min-height:44px;padding:7px 11px;gap:6px;font-size:12px}
+  .nav-mark{width:25px;height:25px;flex-basis:25px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-button{transition:none}
+}
