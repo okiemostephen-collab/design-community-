@@ -427,7 +427,7 @@ async function sendDirectMessage(event){
  btn.disabled=true;const {error}=await supabaseClient.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:activeChatUser.id,content});btn.disabled=false;
  if(error){showMessage(document.getElementById("messagesMessage"),"Message not sent: "+error.message,true);return;}input.value="";await loadChatMessages();await loadConversations();
 }
-\nasync function createProject(event) {
+async function createProject(event) {
   event.preventDefault();
 
   if (!currentUser || !currentProfile) return;
