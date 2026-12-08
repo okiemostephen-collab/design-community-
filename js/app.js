@@ -88,9 +88,11 @@ function showDashboard(user, profile) {
   const adminNav = document.getElementById("adminNav");
   const isAdmin = String(profile.role || "").trim().toLowerCase() === "admin";
 
+  document.body.classList.toggle("is-admin", isAdmin);
+
   if (adminNav) {
-    adminNav.hidden = !isAdmin;
-    adminNav.style.display = isAdmin ? "inline-flex" : "none";
+    adminNav.hidden = false;
+    adminNav.removeAttribute("hidden");
     adminNav.setAttribute("aria-hidden", String(!isAdmin));
   }
 
