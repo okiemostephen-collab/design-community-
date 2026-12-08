@@ -392,3 +392,8 @@ footer {
   .admin-member-controls { align-items: stretch; flex-direction: column; }
   .admin-member-controls select, .admin-save-button { width: 100%; }
 }
+
+
+/* Admin navigation is controlled by the authenticated profile class. */
+#adminNav { display: none; }
+body.is-admin #adminNav { display: inline-flex; }
