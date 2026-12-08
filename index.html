@@ -76,6 +76,7 @@
         <button class="nav-button" data-view="projects" type="button">Projects</button>
         <button class="nav-button" data-view="messages" type="button">Messages</button>
         <button class="nav-button" data-view="profile" type="button">Profile</button>
+        <button id="adminNav" class="nav-button" data-view="admin" type="button" hidden>Admin</button>
       </nav>
 
       <section id="communityView" class="view panel">
@@ -102,6 +103,19 @@
         <h2>Messages</h2>
         <p class="muted">Messaging will be available when you belong to a project conversation.</p>
         <p id="messagesMessage" class="message"></p>
+      </section>
+
+      <section id="adminView" class="view panel" hidden>
+        <p class="eyebrow">ADMINISTRATION</p>
+        <h2>Member management</h2>
+        <p class="muted">Review registrations, approve memberships and manage account roles.</p>
+        <div class="admin-stats">
+          <article class="admin-stat"><span>Total members</span><strong id="adminTotal">0</strong></article>
+          <article class="admin-stat"><span>Pending review</span><strong id="adminPending">0</strong></article>
+          <article class="admin-stat"><span>Approved members</span><strong id="adminApproved">0</strong></article>
+        </div>
+        <p id="adminMessage" class="message" role="status"></p>
+        <div id="adminMemberList" class="admin-member-list"></div>
       </section>
 
       <section id="profileView" class="view panel" hidden>
