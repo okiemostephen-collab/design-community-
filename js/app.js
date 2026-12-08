@@ -86,7 +86,13 @@ function showDashboard(user, profile) {
     profile.role !== "designer" && profile.role !== "admin";
 
   const adminNav = document.getElementById("adminNav");
-  if (adminNav) adminNav.hidden = profile.role !== "admin";
+  const isAdmin = String(profile.role || "").trim().toLowerCase() === "admin";
+
+  if (adminNav) {
+    adminNav.hidden = !isAdmin;
+    adminNav.style.display = isAdmin ? "inline-flex" : "none";
+    adminNav.setAttribute("aria-hidden", String(!isAdmin));
+  }
 
   showScreen("dashboard");
   switchView("community");
