@@ -729,3 +729,84 @@ body.is-admin #adminNav[aria-hidden="false"]{display:inline-flex!important}
   .chat-compose{gap:7px}
   .chat-compose .primary-button{min-width:74px;padding-inline:12px}
 }
+
+
+/* STEVE CONNECT — dark blended dashboard theme + restored 3/2 navigation */
+body.dashboard-active{
+  --background:#080b18;--surface:#11172b;--navy:#0b1022;--text:#edf1ff;--muted:#a6b0ca;--border:rgba(150,166,220,.19);--blue:#28c5ff;
+  min-height:100vh;background:
+    radial-gradient(ellipse at 8% 4%,rgba(108,40,220,.24),transparent 34%),
+    radial-gradient(ellipse at 92% 14%,rgba(0,190,220,.16),transparent 32%),
+    radial-gradient(ellipse at 70% 90%,rgba(225,30,115,.10),transparent 34%),
+    #080b18;color:var(--text)
+}
+body.dashboard-active .topbar{background:rgba(8,12,29,.94);border-bottom:1px solid rgba(135,157,220,.16);backdrop-filter:blur(18px)}
+body.dashboard-active .container{margin-top:25px}
+body.dashboard-active .welcome-row h1,body.dashboard-active h2,body.dashboard-active h3,
+body.dashboard-active .section-heading h2,body.dashboard-active .item-card h3,
+body.dashboard-active .profile-detail strong{color:#f3f5ff}
+body.dashboard-active .muted,body.dashboard-active .item-card p{color:#aab5d0}
+body.dashboard-active .panel,body.dashboard-active .message-sidebar,body.dashboard-active .chat-panel{
+  color:#edf1ff;background:linear-gradient(145deg,rgba(19,26,49,.96),rgba(12,18,37,.96));
+  border:1px solid rgba(139,157,218,.2);box-shadow:0 18px 55px rgba(0,0,0,.24)
+}
+body.dashboard-active .main-nav{overflow:visible}
+body.dashboard-active .nav-scroll{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%;overflow:visible;padding:5px}
+body.dashboard-active .nav-button{
+  justify-content:center;min-width:0;white-space:nowrap;color:#c0c9e2;
+  background:linear-gradient(135deg,rgba(28,38,70,.92),rgba(17,24,48,.94));
+  border:1px solid rgba(141,160,223,.2);border-radius:15px;min-height:54px;
+  box-shadow:inset 0 1px rgba(255,255,255,.035)
+}
+body.dashboard-active .nav-button:nth-child(1){--nav-accent:#24c9ff}
+body.dashboard-active .nav-button:nth-child(2){--nav-accent:#8d4dff}
+body.dashboard-active .nav-button:nth-child(3){--nav-accent:#20d5c2}
+body.dashboard-active .nav-button:nth-child(4){--nav-accent:#4d83ff}
+body.dashboard-active .nav-button:nth-child(5){--nav-accent:#ffb547}
+body.dashboard-active .nav-button.active{
+  color:#fff;background:linear-gradient(115deg,color-mix(in srgb,var(--nav-accent) 35%,#11172b),rgba(23,30,57,.98));
+  border-color:color-mix(in srgb,var(--nav-accent) 65%,transparent);
+  box-shadow:0 8px 24px color-mix(in srgb,var(--nav-accent) 18%,transparent)
+}
+body.dashboard-active .nav-mark{stroke:var(--nav-accent,#91a6ff)}
+body.dashboard-active .nav-button.active .nav-mark{stroke:#fff}
+body.dashboard-active .section-tip,body.dashboard-active .projects-view .inline-form,
+body.dashboard-active .profile-photo-area,body.dashboard-active .profile-detail,
+body.dashboard-active .admin-view .admin-stat{
+  color:#dce4ff;background:linear-gradient(120deg,rgba(31,42,77,.92),rgba(17,25,50,.94));
+  border-color:rgba(137,158,223,.2)
+}
+body.dashboard-active label,body.dashboard-active .message-sidebar>label{color:#dbe3ff}
+body.dashboard-active input,body.dashboard-active textarea,body.dashboard-active #memberSearch,
+body.dashboard-active .chat-compose textarea{
+  color:#f1f4ff;background:#0c1328;border-color:rgba(146,164,221,.25)
+}
+body.dashboard-active input::placeholder,body.dashboard-active textarea::placeholder{color:#7f8ba9}
+body.dashboard-active .item-card,body.dashboard-active .person-row,body.dashboard-active .admin-member-card{
+  color:#eaf0ff;background:linear-gradient(135deg,rgba(27,37,69,.95),rgba(15,23,46,.98));
+  border-color:rgba(135,156,220,.18)
+}
+body.dashboard-active .person-row:hover{background:linear-gradient(120deg,rgba(37,54,100,.95),rgba(19,30,59,.98))}
+body.dashboard-active .conversation-title{color:#b9c6e8;border-color:rgba(140,160,220,.18)}
+body.dashboard-active .chat-header{border-color:rgba(140,160,220,.18)}
+body.dashboard-active .chat-bubble{background:#1b2748;color:#f4f6ff}
+body.dashboard-active .chat-bubble.mine{background:linear-gradient(130deg,#315be7,#853be8);color:#fff}
+body.dashboard-active .chat-back-button,body.dashboard-active .secondary-button{color:#e8edff;background:#202d52;border:1px solid rgba(140,160,220,.22)}
+body.dashboard-active .primary-button,body.dashboard-active .upload-button{
+  color:#fff;background:linear-gradient(110deg,#087bff 0%,#693bfa 55%,#d62cbb 100%);
+  box-shadow:0 8px 24px rgba(73,75,245,.22)
+}
+body.dashboard-active .eyebrow{color:#58d5ff}
+body.dashboard-active .message{color:#69e1bc}
+@media(max-width:800px){
+  body.dashboard-active .main-nav{padding:10px;border-color:rgba(145,163,222,.2);background:rgba(12,17,36,.92)}
+  body.dashboard-active .nav-scroll{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  body.dashboard-active .nav-button{min-height:48px;padding:8px 7px;gap:6px;font-size:12px}
+  body.dashboard-active .nav-button span{overflow:visible;text-overflow:clip}
+  body.dashboard-active .nav-mark{width:21px;height:21px;flex:0 0 21px}
+}
+@media(max-width:420px){
+  body.dashboard-active .nav-scroll{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  body.dashboard-active .nav-button{font-size:11px;padding:7px 4px;gap:4px}
+  body.dashboard-active .nav-mark{width:19px;height:19px;flex-basis:19px}
+}
