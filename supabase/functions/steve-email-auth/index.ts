@@ -26,6 +26,7 @@ function reply(body: unknown, status: number, origin: string) {
     status,
     headers: {
       "Content-Type": "application/json",
+      "Cache-Control": "no-store",
       "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -56,22 +57,27 @@ Deno.serve(async (req: Request) => {
   const corsOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "null";
 
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: {
-      "Access-Control-Allow-Origin": corsOrigin,
-      "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Vary": "Origin"
-    }});
+    return new Response("ok", {
+      headers: {
+        "Access-Control-Allow-Origin": corsOrigin,
+        "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Vary": "Origin"
+      }
+    });
   }
   if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405, corsOrigin);
   if (!ALLOWED_ORIGINS.has(origin)) return reply({ error: "Origin not allowed." }, 403, corsOrigin);
 
   try {
+    const declaredLength = Number(req.headers.get("content-length") || 0);
+    if (declaredLength > 8192) return reply({ error: "Request is too large." }, 413, corsOrigin);
     const body = await req.json();
     const action = body?.action;
     const email = String(body?.email || "").trim().toLowerCase();
 
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 320) {
+    // Match whitespace correctly; never accept literal backslash-s characters.
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) {
       return reply({ error: "Enter a valid email address." }, 400, corsOrigin);
     }
     if (action !== "signup" && action !== "resend") {
@@ -79,6 +85,9 @@ Deno.serve(async (req: Request) => {
     }
     if (action === "signup" && (typeof body.password !== "string" || body.password.length < 6 || body.password.length > 128)) {
       return reply({ error: "Password must contain between 6 and 128 characters." }, 400, corsOrigin);
+    }
+    if (action === "signup" && String(body.fullName || "").trim().length > 120) {
+      return reply({ error: "Full name must be 120 characters or fewer." }, 400, corsOrigin);
     }
 
     const attempt = await callRateRpc("steve_email_rate_reserve", email);
@@ -112,9 +121,14 @@ Deno.serve(async (req: Request) => {
     const authPayload = await authResponse.json().catch(() => ({}));
 
     if (!authResponse.ok) {
-      await callRateRpc("steve_email_rate_release", email);
+      // Release only the reservation for a failed Auth request.
+      // Preserve the provider's error if the release RPC itself is unavailable.
+      try {
+        await callRateRpc("steve_email_rate_release", email);
+      } catch (_) {}
       const providerMessage = authPayload.msg || authPayload.message ||
-        authPayload.error_description || authPayload.error || "Supabase could not process the email request.";
+        authPayload.error_description || authPayload.error ||
+        "Supabase could not process the email request.";
       return reply({
         error: providerMessage,
         attemptState: {
