@@ -429,6 +429,7 @@ async function openProject(project){
   document.getElementById("workspaceTitle").textContent=project.title;
   document.getElementById("workspaceDescription").textContent=project.description||"Project workspace";
   await loadProjectWorkspace();
+  await loadProjectExtras();
 }
 async function loadProjectWorkspace(){
   if(!activeProjectId)return;
@@ -538,7 +539,7 @@ async function loadMyWork(){
  const {data:tasks,error}=await supabaseClient.from("project_tasks").select("*").eq("assignee_id",currentUser.id).order("due_date",{ascending:true}).limit(100);
  if(error){host.textContent="Could not load your tasks: "+error.message;return;}
  const ids=[...new Set((tasks||[]).map(t=>t.project_id))];
- const {data:projects}=ids.length?await supabaseClient.from("projects").select("id,title").in("id",ids):{data:[]};
+ const {data:projects}=ids.length?await supabaseClient.from("projects").select("id,title,description").in("id",ids):{data:[]};
  const byId=new Map((projects||[]).map(p=>[p.id,p]));
  host.innerHTML="";
  const today=new Date().toISOString().slice(0,10);
@@ -553,8 +554,9 @@ async function loadMyWork(){
   const due=document.createElement("small");due.textContent=task.due_date?(task.due_date<today&&task.status!=="done"?"Overdue · ":"Due · ")+task.due_date:"No due date";
   const status=document.createElement("select");status.setAttribute("aria-label","Update your task progress");
   [["todo","To do"],["in_progress","In progress"],["done","Completed"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;o.selected=v===task.status;status.append(o);});
-  status.addEventListener("change",async()=>{status.disabled=true;const r=await supabaseClient.from("project_tasks").update({status:status.value}).eq("id",task.id);status.disabled=false;if(r.error){status.value=task.status;alert("Could not update task: "+r.error.message);return;}await loadMyWork();if(activeProjectId===task.project_id)await loadProjectWorkspace();});
-  card.append(title,project,due,status);host.append(card);
+  status.addEventListener("change",async()=>{status.disabled=true;const r=await supabaseClient.from("project_tasks").update({status:status.value}).eq("id",task.id);status.disabled=false;if(r.error){status.value=task.status;alert("Could not update task: "+r.error.message);return;}await loadMyWork();if(activeProjectId===task.project_id){await loadProjectWorkspace();await loadProjectExtras();}});
+  const open=makeProjectButton("Open project","secondary-button",()=>{const p=byId.get(task.project_id);if(p)openProject(p);});
+  card.append(title,project,due,status,open);host.append(card);
  });
 }
 async function loadProjectNotifications(){
