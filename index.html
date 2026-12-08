@@ -7,10 +7,10 @@
   <meta name="description" content="Steve Connect — a creative community for designers, clients and collaborators.">
   <title>Steve Connect | Create. Connect. Collaborate.</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%233b238e%27/%3E%3Ctext x=%2750%27 y=%2768%27 text-anchor=%27middle%27 font-family=%27Arial,sans-serif%27 font-size=%2748%27 font-weight=%27800%27 fill=%27white%27%3ESC%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/styles.css?v=dark-blend-nav-20261209-2">
+  <link rel="stylesheet" href="css/styles.css?v=project-workspace-20261209-3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js" defer></script>
-  <script src="js/app.js?v=dark-blend-nav-20261209-2" defer></script>
+  <script src="js/app.js?v=project-workspace-20261209-3" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -118,17 +118,29 @@
       </section>
 
       <section id="projectsView" class="view panel projects-view" hidden>
-        <div class="section-heading illustrated-heading"><div><p class="eyebrow">COLLABORATION SPACE</p><h2>Explore creative projects</h2><p class="muted">Discover what members are working on, learn about each opportunity and build meaningful creative connections.</p></div><div class="heading-illustration"><svg viewBox="0 0 72 60" aria-hidden="true"><rect x="8" y="10" width="42" height="36" rx="8" fill="#e8edff"/><rect x="17" y="5" width="42" height="36" rx="8" fill="#fff" stroke="#aab8f5" stroke-width="2"/><path d="M27 17h22M27 24h15M27 31h19" stroke="#6779df" stroke-width="3" stroke-linecap="round"/><path d="M51 38l6 6 10-12" fill="none" stroke="#46b99a" stroke-width="4" stroke-linecap="round"/></svg></div></div>
-        <div class="section-tip"><strong>How Projects work</strong><span>Browse projects below. Approved designers and admins can create projects. You can message any approved member separately, whether or not you share a project.</span></div>
-        <form id="projectForm" class="inline-form" hidden>
-          <label for="projectTitle">Project title</label>
-          <input id="projectTitle" type="text" maxlength="100" placeholder="e.g. Brand identity project" required>
-          <label for="projectDescription">Project description</label>
-          <textarea id="projectDescription" rows="3" maxlength="1000" placeholder="What are you working on?"></textarea>
-          <button class="primary-button" type="submit">Create project</button>
-        </form>
-        <p id="projectMessage" class="message"></p>
-        <div id="projectList" class="item-list"></div>
+        <div class="section-heading"><div><p class="eyebrow">CREATIVE WORKSPACE</p><h2>Projects</h2><p class="muted">Turn ideas into outcomes. Plan work, build a team, track milestones and see progress in one place.</p></div></div>
+        <div id="projectBrowse">
+          <div class="project-intro-strip"><strong>Every approved member can create a project.</strong><span>Start with a clear goal, then invite your team to work towards it.</span></div>
+          <form id="projectForm" class="inline-form">
+            <label for="projectTitle">Project name</label><input id="projectTitle" maxlength="100" required placeholder="e.g. Steve Connect brand refresh">
+            <label for="projectDescription">Goal and project brief</label><textarea id="projectDescription" rows="3" maxlength="1000" placeholder="What should this team achieve?"></textarea>
+            <button class="primary-button" type="submit">＋ Create project</button>
+          </form>
+          <p id="projectMessage" class="message" role="status"></p>
+          <div id="projectList" class="project-grid"></div>
+        </div>
+        <div id="projectWorkspace" hidden>
+          <button id="backToProjects" class="secondary-button" type="button">← All projects</button>
+          <div class="workspace-hero"><div><p class="eyebrow">PROJECT WORKSPACE</p><h2 id="workspaceTitle">Project</h2><p id="workspaceDescription" class="muted"></p></div><div class="workspace-progress"><strong id="workspaceProgress">0%</strong><span>Tasks complete</span><div class="progress-track"><i id="workspaceProgressBar"></i></div><small id="workspaceTaskStats">0 tasks completed</small></div></div>
+          <p id="workspaceMessage" class="message" role="status"></p>
+          <div class="workspace-summary"><span id="workspaceMemberCount">0 members</span><span>Progress updates as tasks are completed</span></div>
+          <div class="workspace-forms">
+            <form id="taskForm" class="workspace-form"><h3>＋ Add a task</h3><label for="taskTitle">Task title</label><input id="taskTitle" required maxlength="140" placeholder="What needs to be done?"><label for="taskDescription">Details</label><textarea id="taskDescription" rows="2" maxlength="1200" placeholder="Describe the expected result"></textarea><label for="taskAssignee">Assign to project member</label><select id="taskAssignee"><option value="">Unassigned</option></select><label for="taskMilestone">Milestone</label><select id="taskMilestone"><option value="">No milestone</option></select><label for="taskDueDate">Due date</label><input id="taskDueDate" type="date"><button class="primary-button" type="submit">Create task</button></form>
+            <form id="milestoneForm" class="workspace-form"><h3>◆ Add milestone</h3><label for="milestoneTitle">Milestone</label><input id="milestoneTitle" required maxlength="140" placeholder="e.g. First design review"><label for="milestoneDescription">What does success look like?</label><textarea id="milestoneDescription" rows="2" maxlength="1200"></textarea><label for="milestoneDueDate">Target date</label><input id="milestoneDueDate" type="date"><button class="secondary-button" type="submit">Add milestone</button></form>
+          </div>
+          <h3 class="workspace-section-title">Task board</h3><div id="workspaceTasks" class="task-board"></div>
+          <h3 class="workspace-section-title">Milestones</h3><div id="workspaceMilestones" class="milestone-list"></div>
+        </div>
       </section>
 
       <section id="messagesView" class="view panel" hidden>
