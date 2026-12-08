@@ -24,6 +24,133 @@ function showScreen(screen) {
   dashboardSection.hidden = screen !== "dashboard";
 }
 
+const EMAIL_SEND_LIMIT = 3;
+const EMAIL_COOLDOWN_MS = 15 * 60 * 1000;
+const EMAIL_ATTEMPT_PREFIX = "steve-connect-email-attempts-v1:";
+let emailCooldownInterval = null;
+let pendingConfirmationEmail = "";
+
+function emailAttemptKey(email) {
+  return EMAIL_ATTEMPT_PREFIX + encodeURIComponent(email.trim().toLowerCase());
+}
+
+function readEmailAttemptState(email) {
+  try {
+    const raw = localStorage.getItem(emailAttemptKey(email));
+    const state = raw ? JSON.parse(raw) : { attempts: 0, cooldownUntil: 0 };
+    if (state.cooldownUntil && Date.now() >= state.cooldownUntil) {
+      localStorage.removeItem(emailAttemptKey(email));
+      return { attempts: 0, cooldownUntil: 0 };
+    }
+    return state;
+  } catch (_) {
+    return { attempts: 0, cooldownUntil: 0 };
+  }
+}
+
+function recordEmailAttempt(email) {
+  const state = readEmailAttemptState(email);
+  const next = { attempts: state.attempts + 1, cooldownUntil: 0 };
+  if (next.attempts >= EMAIL_SEND_LIMIT) {
+    next.cooldownUntil = Date.now() + EMAIL_COOLDOWN_MS;
+  }
+  try {
+    localStorage.setItem(emailAttemptKey(email), JSON.stringify(next));
+  } catch (_) {}
+  return next;
+}
+
+function formatCooldown(ms) {
+  const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return minutes + "m " + String(seconds).padStart(2, "0") + "s";
+}
+
+function stopEmailCooldownTimer() {
+  if (emailCooldownInterval) {
+    clearInterval(emailCooldownInterval);
+    emailCooldownInterval = null;
+  }
+}
+
+function updateEmailConfirmationControls(email) {
+  const button = document.getElementById("resendConfirmationButton");
+  const note = document.getElementById("resendCooldownMessage");
+  if (!button || !note) return;
+
+  stopEmailCooldownTimer();
+  const state = readEmailAttemptState(email);
+  const remaining = Math.max(0, EMAIL_SEND_LIMIT - state.attempts);
+  button.hidden = false;
+
+  const render = () => {
+    const latest = readEmailAttemptState(email);
+    if (latest.cooldownUntil > Date.now()) {
+      button.disabled = true;
+      button.textContent = "Please wait before requesting again";
+      note.hidden = false;
+      note.textContent = "Email requests are paused for this address. You can try again in " +
+        formatCooldown(latest.cooldownUntil - Date.now()) + ".";
+      return;
+    }
+    if (latest.attempts >= EMAIL_SEND_LIMIT) {
+      button.disabled = true;
+      button.textContent = "Resend confirmation email";
+      note.hidden = false;
+      note.textContent = "Your 15-minute waiting period has ended. You can request another confirmation email now.";
+      return;
+    }
+    button.disabled = false;
+    button.textContent = "Resend confirmation email (" +
+      Math.max(0, EMAIL_SEND_LIMIT - latest.attempts) + " left)";
+    note.hidden = false;
+    note.textContent = "You have " + Math.max(0, EMAIL_SEND_LIMIT - latest.attempts) +
+      " email request(s) remaining before a 15-minute pause.";
+  };
+
+  render();
+  if (state.cooldownUntil > Date.now()) {
+    emailCooldownInterval = setInterval(() => {
+      render();
+      if (readEmailAttemptState(email).cooldownUntil <= Date.now()) {
+        stopEmailCooldownTimer();
+      }
+    }, 1000);
+  }
+}
+
+async function resendConfirmationEmail() {
+  const email = pendingConfirmationEmail.trim().toLowerCase();
+  const button = document.getElementById("resendConfirmationButton");
+  if (!email || !supabaseClient || button.disabled) return;
+
+  const state = readEmailAttemptState(email);
+  if (state.cooldownUntil > Date.now() || state.attempts >= EMAIL_SEND_LIMIT) {
+    updateEmailConfirmationControls(email);
+    return;
+  }
+
+  button.disabled = true;
+  showMessage(authMessage, "Requesting a new confirmation email...");
+  recordEmailAttempt(email);
+  try {
+    const { error } = await supabaseClient.auth.resend({
+      type: "signup",
+      email,
+      options: {
+        emailRedirectTo: window.location.origin + window.location.pathname
+      }
+    });
+    if (error) throw error;
+    showMessage(authMessage, "Confirmation email requested. Check your inbox and spam folder.");
+  } catch (error) {
+    showMessage(authMessage, error.message || "Could not request the confirmation email. Please wait and try again.", true);
+  } finally {
+    updateEmailConfirmationControls(email);
+  }
+}
+
 function setAuthMode(mode) {
   authMode = mode;
 
@@ -51,6 +178,11 @@ function setAuthMode(mode) {
     isRegister ? "Create account" : "Sign in";
 
   showMessage(authMessage, "");
+  const resendButton = document.getElementById("resendConfirmationButton");
+  const cooldownNote = document.getElementById("resendCooldownMessage");
+  if (resendButton) resendButton.hidden = true;
+  if (cooldownNote) cooldownNote.hidden = true;
+  stopEmailCooldownTimer();
 }
 
 async function loadProfile(user) {
@@ -142,6 +274,13 @@ async function handleAuthSubmit(event) {
         throw new Error("Please enter your full name.");
       }
 
+      const currentEmailState = readEmailAttemptState(email);
+      if (currentEmailState.cooldownUntil > Date.now()) {
+        throw new Error("Too many confirmation email requests for this address. Please try again in " +
+          formatCooldown(currentEmailState.cooldownUntil - Date.now()) + ".");
+      }
+
+      recordEmailAttempt(email);
       const { data, error } = await supabaseClient.auth.signUp({
         email,
         password,
@@ -158,10 +297,12 @@ async function handleAuthSubmit(event) {
       if (data.session) {
         await checkUser(data.user);
       } else {
+        pendingConfirmationEmail = email.toLowerCase();
         showMessage(
           authMessage,
-          "Account created. Check your email to confirm your address, then sign in. Your account will need administrator approval."
+          "Account created. Check your email to confirm your address. If it does not arrive, you can request another confirmation email below."
         );
+        updateEmailConfirmationControls(pendingConfirmationEmail);
       }
     } else {
       const { data, error } = await supabaseClient.auth.signInWithPassword({
@@ -580,6 +721,16 @@ document.getElementById("registerTab").addEventListener("click", () => {
 });
 
 authForm.addEventListener("submit", handleAuthSubmit);
+document.getElementById("resendConfirmationButton").addEventListener("click", resendConfirmationEmail);
+document.getElementById("email").addEventListener("input", () => {
+  const typedEmail = document.getElementById("email").value.trim().toLowerCase();
+  if (pendingConfirmationEmail && typedEmail !== pendingConfirmationEmail) {
+    document.getElementById("resendConfirmationButton").hidden = true;
+    document.getElementById("resendCooldownMessage").hidden = true;
+  } else if (pendingConfirmationEmail) {
+    updateEmailConfirmationControls(pendingConfirmationEmail);
+  }
+});
 
 document.getElementById("pendingSignOut").addEventListener("click", signOut);
 document.getElementById("signOutButton").addEventListener("click", signOut);
