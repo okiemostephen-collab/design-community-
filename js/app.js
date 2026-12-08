@@ -568,6 +568,14 @@ document.querySelectorAll(".nav-button").forEach((button) => {
     switchView(button.dataset.view);
   });
 });
+
+document.querySelectorAll("[data-go-view]").forEach((button) => {
+  button.addEventListener("click", () => {
+    switchView(button.dataset.goView);
+    const navButton = document.querySelector('.nav-button[data-view="' + button.dataset.goView + '"]');
+    if (navButton) navButton.focus({ preventScroll: true });
+  });
+});
 window.addEventListener("hashchange", () => {
   const requestedView = window.location.hash.replace("#", "");
   if (requestedView) switchView(requestedView, { updateHistory: false });
