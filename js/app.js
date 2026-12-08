@@ -133,7 +133,6 @@ async function resendConfirmationEmail() {
 
   button.disabled = true;
   showMessage(authMessage, "Requesting a new confirmation email...");
-  recordEmailAttempt(email);
   try {
     const { error } = await supabaseClient.auth.resend({
       type: "signup",
@@ -143,6 +142,7 @@ async function resendConfirmationEmail() {
       }
     });
     if (error) throw error;
+    recordEmailAttempt(email);
     showMessage(authMessage, "Confirmation email requested. Check your inbox and spam folder.");
   } catch (error) {
     showMessage(authMessage, error.message || "Could not request the confirmation email. Please wait and try again.", true);
@@ -280,7 +280,6 @@ async function handleAuthSubmit(event) {
           formatCooldown(currentEmailState.cooldownUntil - Date.now()) + ".");
       }
 
-      recordEmailAttempt(email);
       const { data, error } = await supabaseClient.auth.signUp({
         email,
         password,
@@ -293,6 +292,7 @@ async function handleAuthSubmit(event) {
       });
 
       if (error) throw error;
+      recordEmailAttempt(email);
 
       if (data.session) {
         await checkUser(data.user);
