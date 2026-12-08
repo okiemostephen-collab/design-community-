@@ -232,6 +232,121 @@ async function loadProjects() {
   });
 }
 
+
+async function loadAdminMembers() {
+  const list = document.getElementById("adminMemberList");
+  const message = document.getElementById("adminMessage");
+  const total = document.getElementById("adminTotal");
+  const pending = document.getElementById("adminPending");
+  const approved = document.getElementById("adminApproved");
+
+  if (!list || !currentProfile || currentProfile.role !== "admin") return;
+
+  list.innerHTML = "";
+  showMessage(message, "Loading member accounts...");
+
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("id, full_name, role, approval_status, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    showMessage(message, "Could not load members: " + error.message, true);
+    return;
+  }
+
+  total.textContent = data.length;
+  pending.textContent = data.filter((member) => member.approval_status === "pending").length;
+  approved.textContent = data.filter((member) => member.approval_status === "approved").length;
+
+  if (!data.length) {
+    showMessage(message, "No member accounts found.");
+    return;
+  }
+
+  showMessage(message, "");
+
+  data.forEach((member) => {
+    const card = document.createElement("article");
+    card.className = "admin-member-card";
+
+    const details = document.createElement("div");
+    details.className = "admin-member-details";
+
+    const name = document.createElement("strong");
+    name.textContent = member.full_name || "Unnamed member";
+
+    const meta = document.createElement("p");
+    meta.textContent = `Role: ${member.role} · Status: ${member.approval_status}`;
+
+    const id = document.createElement("small");
+    id.textContent = "Member ID: " + member.id;
+
+    details.append(name, meta, id);
+
+    const controls = document.createElement("div");
+    controls.className = "admin-member-controls";
+
+    const roleSelect = document.createElement("select");
+    roleSelect.setAttribute("aria-label", "Member role");
+    ["member", "designer", "client", "admin"].forEach((role) => {
+      const option = document.createElement("option");
+      option.value = role;
+      option.textContent = role.charAt(0).toUpperCase() + role.slice(1);
+      option.selected = role === member.role;
+      roleSelect.appendChild(option);
+    });
+
+    const statusSelect = document.createElement("select");
+    statusSelect.setAttribute("aria-label", "Approval status");
+    ["pending", "approved", "rejected"].forEach((status) => {
+      const option = document.createElement("option");
+      option.value = status;
+      option.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+      option.selected = status === member.approval_status;
+      statusSelect.appendChild(option);
+    });
+
+    const save = document.createElement("button");
+    save.type = "button";
+    save.className = "primary-button admin-save-button";
+    save.textContent = "Save changes";
+    save.disabled = member.id === currentUser.id;
+
+    save.addEventListener("click", async () => {
+      save.disabled = true;
+      save.textContent = "Saving...";
+
+      const { error: updateError } = await supabaseClient
+        .from("profiles")
+        .update({
+          role: roleSelect.value,
+          approval_status: statusSelect.value
+        })
+        .eq("id", member.id);
+
+      if (updateError) {
+        showMessage(message, "Update failed: " + updateError.message, true);
+        save.disabled = false;
+        save.textContent = "Save changes";
+        return;
+      }
+
+      showMessage(message, "Member account updated.");
+      await loadAdminMembers();
+    });
+
+    controls.append(roleSelect, statusSelect, save);
+    card.append(details, controls);
+    list.appendChild(card);
+  });
+
+  const selfNote = document.createElement("p");
+  selfNote.className = "muted admin-note";
+  selfNote.textContent = "Your own administrator account is protected from changes in this panel.";
+  list.appendChild(selfNote);
+}
+
 async function createProject(event) {
   event.preventDefault();
 
