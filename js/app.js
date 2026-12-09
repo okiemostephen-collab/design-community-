@@ -686,15 +686,48 @@ async function publishAnnouncement(event){
   if(error){showMessage(msg,"Could not publish: "+error.message,true);return;}
   event.target.reset();showMessage(msg,"Announcement published.");await loadAnnouncements();
 }
+function decodeVapidPublicKey(value){
+  const padding="=".repeat((4-value.length%4)%4);
+  const base64=(value+padding).replace(/-/g,"+").replace(/_/g,"/");
+  const raw=atob(base64);
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
 async function enablePhoneAlerts(){
   const msg=document.getElementById("communityMessage");
-  if(!("Notification" in window)){showMessage(msg,"This browser does not support notifications.",true);return;}
-  const permission=await Notification.requestPermission();
-  if(permission==="granted"){
-    new Notification("Steve Connect",{body:"Browser alerts are enabled while the site is open."});
-    document.getElementById("enablePhoneAlerts").textContent="Alerts enabled";
-    showMessage(msg,"Browser alerts enabled on this device.");
-  }else showMessage(msg,"Allow notifications in your browser settings to receive alerts.",true);
+  const button=document.getElementById("enablePhoneAlerts");
+  if(!currentUser||!supabaseClient){showMessage(msg,"Sign in before enabling phone alerts.",true);return;}
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+    showMessage(msg,"Background push is not supported by this browser. Try an updated browser with Steve Connect installed.",true);return;
+  }
+  button.disabled=true;button.textContent="Setting up alerts…";
+  try{
+    const permission=await Notification.requestPermission();
+    if(permission!=="granted")throw new Error("Notification permission was not granted. Allow notifications in your browser settings and try again.");
+    const response=await fetch("./push-config.json",{cache:"no-store"});
+    if(!response.ok)throw new Error("Push notification setup is not complete yet. The public VAPID key still needs to be configured.");
+    const config=await response.json();
+    if(!config.publicKey)throw new Error("The push public key is missing from the app configuration.");
+    const registration=await navigator.serviceWorker.register("./service-worker.js");
+    await navigator.serviceWorker.ready;
+    let subscription=await registration.pushManager.getSubscription();
+    if(!subscription){
+      subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeVapidPublicKey(config.publicKey)});
+    }
+    const json=subscription.toJSON();
+    const {error}=await supabaseClient.from("push_subscriptions").upsert({
+      user_id:currentUser.id,
+      endpoint:json.endpoint,
+      p256dh:json.keys?.p256dh,
+      auth:json.keys?.auth,
+      updated_at:new Date().toISOString()
+    },{onConflict:"endpoint"});
+    if(error)throw error;
+    button.textContent="Phone alerts enabled";
+    showMessage(msg,"Background phone alerts are enabled on this device.");
+  }catch(error){
+    button.textContent="Enable phone alerts";
+    showMessage(msg,error.message||"Could not enable background alerts.",true);
+  }finally{button.disabled=false;}
 }
 
 async function loadAdminMembers() {
