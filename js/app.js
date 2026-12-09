@@ -263,6 +263,7 @@ function showDashboard(user, profile) {
   if(announcementForm)announcementForm.hidden=!isAdmin;
   loadAnnouncements();
   loadMemberNotifications();
+  restoreNotificationActivation();
   subscribeToMemberNotifications();
   switchView("community");
   loadProjects();
@@ -695,39 +696,90 @@ function decodeVapidPublicKey(value){
 async function enablePhoneAlerts(){
   const msg=document.getElementById("communityMessage");
   const button=document.getElementById("enablePhoneAlerts");
-  if(!currentUser||!supabaseClient){showMessage(msg,"Sign in before enabling phone alerts.",true);return;}
-  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
-    showMessage(msg,"Background push is not supported by this browser. Try an updated browser with Steve Connect installed.",true);return;
-  }
-  button.disabled=true;button.textContent="Setting up alerts…";
+  if(!currentUser||!supabaseClient){showMessage(msg,"Sign in before enabling notifications.",true);return;}
+  if(button.dataset.busy==="true")return;
+  button.dataset.busy="true";button.disabled=true;button.textContent="Saving notification settings…";
   try{
-    const permission=await Notification.requestPermission();
-    if(permission!=="granted")throw new Error("Notification permission was not granted. Allow notifications in your browser settings and try again.");
-    const response=await fetch("./push-config.json",{cache:"no-store"});
-    if(!response.ok)throw new Error("Push notification setup is not complete yet. The public VAPID key still needs to be configured.");
-    const config=await response.json();
-    if(!config.publicKey)throw new Error("The push public key is missing from the app configuration.");
-    const registration=await navigator.serviceWorker.register("./service-worker.js");
-    await navigator.serviceWorker.ready;
-    let subscription=await registration.pushManager.getSubscription();
-    if(!subscription){
-      subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeVapidPublicKey(config.publicKey)});
+    const email=(currentUser.email||"").trim().toLowerCase();
+    if(!email)throw new Error("Your account email could not be found. Sign out and sign in again.");
+    const {error:prefError}=await supabaseClient.from("notification_preferences").upsert({
+      user_id:currentUser.id,email,email_enabled:true,updated_at:new Date().toISOString()
+    },{onConflict:"user_id"});
+    if(prefError)throw prefError;
+
+    let pushReady=false;
+    if("serviceWorker" in navigator && "PushManager" in window && "Notification" in window){
+      const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+      if(permission==="granted"){
+        const configResponse=await fetch("./push-config.json",{cache:"no-store"});
+        if(!configResponse.ok)throw new Error("Email alerts are saved, but phone push setup could not be loaded. Try again when connected.");
+        const config=await configResponse.json();
+        if(!config.publicKey)throw new Error("Email alerts are saved, but the push public key is missing.");
+        const registration=await navigator.serviceWorker.register("./service-worker.js");
+        await navigator.serviceWorker.ready;
+        let subscription=await registration.pushManager.getSubscription();
+        if(!subscription)subscription=await registration.pushManager.subscribe({
+          userVisibleOnly:true,applicationServerKey:decodeVapidPublicKey(config.publicKey)
+        });
+        const json=subscription.toJSON();
+        if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error("Email alerts are saved, but this device did not return a complete push subscription.");
+        const {error:pushError}=await supabaseClient.from("push_subscriptions").upsert({
+          user_id:currentUser.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth,updated_at:new Date().toISOString()
+        },{onConflict:"endpoint"});
+        if(pushError)throw pushError;
+        pushReady=true;
+      }else{
+        showMessage(msg,"Email notifications are saved. Phone notifications are still off because browser permission was not granted.");
+      }
+    }else{
+      showMessage(msg,"Email notifications are saved. This browser does not support background push notifications.");
     }
-    const json=subscription.toJSON();
-    const {error}=await supabaseClient.from("push_subscriptions").upsert({
-      user_id:currentUser.id,
-      endpoint:json.endpoint,
-      p256dh:json.keys?.p256dh,
-      auth:json.keys?.auth,
-      updated_at:new Date().toISOString()
-    },{onConflict:"endpoint"});
-    if(error)throw error;
-    button.textContent="Phone alerts enabled";
-    showMessage(msg,"Background phone alerts are enabled on this device.");
+
+    const {error:updateError}=await supabaseClient.from("notification_preferences").update({
+      push_enabled:pushReady,activated_at:new Date().toISOString(),updated_at:new Date().toISOString()
+    }).eq("user_id",currentUser.id);
+    if(updateError)throw updateError;
+    if(pushReady){
+      button.textContent="Notifications enabled";
+      button.dataset.enabled="true";
+      showMessage(msg,"Notifications enabled. Your email preference and this device are saved. You will not need to activate them again on this device.");
+    }else{
+      button.textContent="Email alerts saved · Finish phone setup";
+      button.dataset.enabled="partial";
+    }
   }catch(error){
-    button.textContent="Enable phone alerts";
-    showMessage(msg,error.message||"Could not enable background alerts.",true);
-  }finally{button.disabled=false;}
+    button.textContent="Finish notification setup";
+    showMessage(msg,error.message||"Could not save notification settings. Please try again.",true);
+  }finally{
+    button.dataset.busy="false";
+    button.disabled=button.dataset.enabled==="true";
+  }
+}
+async function restoreNotificationActivation(){
+  const button=document.getElementById("enablePhoneAlerts");
+  if(!button||!currentUser||!supabaseClient)return;
+  const {data,error}=await supabaseClient.from("notification_preferences")
+    .select("email_enabled,push_enabled").eq("user_id",currentUser.id).maybeSingle();
+  if(error||!data)return;
+  if(data.email_enabled&&data.push_enabled){
+    let hasDeviceSubscription=false;
+    try{
+      if("serviceWorker" in navigator&&"PushManager" in window){
+        const registration=await navigator.serviceWorker.getRegistration("./");
+        hasDeviceSubscription=!!(await registration?.pushManager.getSubscription());
+      }
+    }catch(_){}
+    if(hasDeviceSubscription){
+      button.textContent="Notifications enabled";
+      button.dataset.enabled="true";
+      button.disabled=true;
+      return;
+    }
+  }
+  if(data.email_enabled){
+    button.textContent="Email alerts saved · Finish phone setup";
+    button.dataset.enabled="partial";
+  }
 }
 
 async function loadAdminMembers() {
