@@ -246,6 +246,10 @@ function showDashboard(user, profile) {
   }
 
   showScreen("dashboard");
+  const announcementForm=document.getElementById("announcementForm");
+  if(announcementForm)announcementForm.hidden=!isAdmin;
+  loadAnnouncements();
+  loadMemberNotifications();
   switchView("community");
   loadProjects();
 }
@@ -366,6 +370,7 @@ function switchView(viewName, options = {}) {
   }
   if (viewName !== "messages") document.querySelector(".message-layout")?.classList.remove("chat-open");
   if (viewName === "admin") loadAdminMembers();
+  if (viewName === "community") { loadAnnouncements(); loadMemberNotifications(); }
   if (viewName === "projects") { loadProjects(); loadMyWork(); loadProjectNotifications(); }
   if (viewName === "messages") { loadPeople(); loadConversations(); }
   else if (messageChannel) {
@@ -609,6 +614,68 @@ async function uploadProjectFile(event){
  input.value="";await loadProjectExtras();
 }
 
+
+// Community announcements and account notifications
+async function loadAnnouncements(){
+  if(!supabaseClient)return;
+  const feeds=["publicAnnouncementFeed","communityAnnouncementFeed"].map(id=>document.getElementById(id)).filter(Boolean);
+  const {data,error}=await supabaseClient.from("community_announcements").select("id,title,body,is_pinned,created_at").eq("is_published",true).order("is_pinned",{ascending:false}).order("created_at",{ascending:false}).limit(30);
+  feeds.forEach(feed=>{
+    feed.replaceChildren();
+    if(error){feed.textContent="Announcements are temporarily unavailable.";return;}
+    if(!data||!data.length){feed.textContent="No announcements yet. Check back for updates.";return;}
+    data.forEach(row=>{
+      const card=document.createElement("article");card.className="announcement-card";
+      const title=document.createElement("h3");title.textContent=row.title;
+      const body=document.createElement("p");body.textContent=row.body;
+      const date=document.createElement("small");date.textContent=(row.is_pinned?"Pinned · ":"")+new Date(row.created_at).toLocaleString();
+      card.append(title,body,date);feed.append(card);
+    });
+  });
+}
+async function loadMemberNotifications(){
+  const feed=document.getElementById("memberNotificationFeed"),count=document.getElementById("notificationCount");
+  if(!feed||!currentUser||!supabaseClient)return;
+  const {data,error}=await supabaseClient.from("member_notifications").select("id,title,message,read_at,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(25);
+  feed.replaceChildren();
+  if(error){feed.textContent="Notifications could not be loaded.";return;}
+  const unread=(data||[]).filter(x=>!x.read_at).length;if(count)count.textContent=unread+" new";
+  if(!data||!data.length){feed.textContent="You have no notifications yet.";return;}
+  data.forEach(row=>{
+    const card=document.createElement("article");card.className="member-notification"+(row.read_at?"":" unread");
+    const title=document.createElement("strong");title.textContent=row.title;
+    const body=document.createElement("p");body.textContent=row.message;
+    const date=document.createElement("small");date.textContent=new Date(row.created_at).toLocaleString();
+    card.append(title,body,date);feed.append(card);
+    if(!row.read_at)supabaseClient.from("member_notifications").update({read_at:new Date().toISOString()}).eq("id",row.id).eq("user_id",currentUser.id);
+  });
+}
+async function publishAnnouncement(event){
+  event.preventDefault();
+  if(!currentProfile||currentProfile.role!=="admin")return;
+  const msg=document.getElementById("announcementMessage"),btn=document.getElementById("publishAnnouncementButton");
+  btn.disabled=true;
+  const {error}=await supabaseClient.from("community_announcements").insert({
+    title:document.getElementById("announcementTitleInput").value.trim(),
+    body:document.getElementById("announcementBodyInput").value.trim(),
+    is_pinned:document.getElementById("announcementPinnedInput").checked,
+    created_by:currentUser.id
+  });
+  btn.disabled=false;
+  if(error){showMessage(msg,"Could not publish: "+error.message,true);return;}
+  event.target.reset();showMessage(msg,"Announcement published.");await loadAnnouncements();
+}
+async function enablePhoneAlerts(){
+  const msg=document.getElementById("communityMessage");
+  if(!("Notification" in window)){showMessage(msg,"This browser does not support notifications.",true);return;}
+  const permission=await Notification.requestPermission();
+  if(permission==="granted"){
+    new Notification("Steve Connect",{body:"Browser alerts are enabled while the site is open."});
+    document.getElementById("enablePhoneAlerts").textContent="Alerts enabled";
+    showMessage(msg,"Browser alerts enabled on this device.");
+  }else showMessage(msg,"Allow notifications in your browser settings to receive alerts.",true);
+}
+
 async function loadAdminMembers() {
   const list = document.getElementById("adminMemberList");
   const message = document.getElementById("adminMessage");
@@ -709,6 +776,16 @@ async function loadAdminMembers() {
         return;
       }
 
+      if (member.approval_status !== "approved" && statusSelect.value === "approved") {
+        try {
+          const {data:sessionData}=await supabaseClient.auth.getSession();
+          const response=await fetch(supabaseUrl+"/functions/v1/member-approval-notify",{
+            method:"POST",headers:{"Content-Type":"application/json","apikey":supabaseKey,"Authorization":"Bearer "+sessionData.session.access_token},
+            body:JSON.stringify({userId:member.id})
+          });
+          if(!response.ok){const detail=await response.json().catch(()=>({}));console.warn("Approval email not sent:",detail.error||response.status);}
+        } catch(err){console.warn("Approval email notification failed:",err);}
+      }
       showMessage(message, "Member account updated.");
       await loadAdminMembers();
     });
@@ -880,6 +957,8 @@ document.getElementById("pendingSignOut").addEventListener("click", signOut);
 document.getElementById("signOutButton").addEventListener("click", signOut);
 
 document.getElementById("projectForm").addEventListener("submit", createProject);
+document.getElementById("announcementForm")?.addEventListener("submit", publishAnnouncement);
+document.getElementById("enablePhoneAlerts")?.addEventListener("click", enablePhoneAlerts);
 document.getElementById("taskForm").addEventListener("submit", createProjectTask);
 document.getElementById("milestoneForm").addEventListener("submit", createProjectMilestone);
 document.getElementById("projectCommentForm").addEventListener("submit",addProjectComment);
