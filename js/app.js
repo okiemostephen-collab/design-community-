@@ -837,7 +837,14 @@ async function loadAdminMembers() {
             method:"POST",headers:{"Content-Type":"application/json","apikey":supabaseKey,"Authorization":"Bearer "+sessionData.session.access_token},
             body:JSON.stringify({userId:member.id})
           });
-          if(!response.ok){const detail=await response.json().catch(()=>({}));showMessage(message,"Membership approved, but email was not sent: "+(detail.error||"email service unavailable"),true);}
+          const delivery=await response.json().catch(()=>({}));
+          if(!response.ok){
+            showMessage(message,"Membership approved. Email: "+(delivery.email?.message||delivery.error||"not sent")+". Phone alert: "+(delivery.push?.message||"not confirmed")+".",true);
+          }else{
+            const emailStatus=delivery.email?.sent?"Email sent":"Email not sent";
+            const pushStatus=delivery.push?.sent?("Phone alert sent to "+delivery.push.sent+" device(s)"):"Phone alert unavailable";
+            showMessage(message,"Membership approved. "+emailStatus+". "+pushStatus+".");
+          }
         } catch(err){console.warn("Approval email notification failed:",err);}
       }
       showMessage(message, "Member account updated.");
