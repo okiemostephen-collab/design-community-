@@ -847,7 +847,9 @@ async function loadAdminMembers() {
           }
         } catch(err){console.warn("Approval email notification failed:",err);}
       }
-      showMessage(message, "Member account updated.");
+      if (member.approval_status === "approved" || statusSelect.value !== "approved") {
+        showMessage(message, "Member account updated.");
+      }
       await loadAdminMembers();
     });
 
