@@ -29,6 +29,10 @@
           <span>Private projects</span>
           <span>Team conversations</span>
         </div>
+        <section class="public-announcements" aria-label="Steve Connect announcements">
+          <div class="announcement-heading"><div><p class="eyebrow">FROM THE COMMUNITY</p><h2>What's happening at Steve Connect</h2></div></div>
+          <div id="publicAnnouncementFeed" class="announcement-feed"><p class="muted">Loading community updates…</p></div>
+        </section>
       </div>
 
       <div class="panel auth-panel">
@@ -93,6 +97,26 @@
             <p class="muted">Connect with people, work on projects and manage your profile — all in one place.</p>
           </div>
         </div>
+        <section class="community-announcements" aria-labelledby="announcementTitle">
+          <div class="announcement-heading"><div><p class="eyebrow">COMMUNITY NOTICEBOARD</p><h2 id="announcementTitle">Announcements & updates</h2><p class="muted">Official news, introductions and important updates from Steve Connect.</p></div>
+            <button id="enablePhoneAlerts" class="secondary-button" type="button">Enable phone alerts</button>
+          </div>
+          <form id="announcementForm" class="announcement-composer" hidden>
+            <h3>Publish a community announcement</h3>
+            <label for="announcementTitleInput">Announcement title</label>
+            <input id="announcementTitleInput" maxlength="140" required placeholder="e.g. Welcome to Steve Connect">
+            <label for="announcementBodyInput">Message for the community</label>
+            <textarea id="announcementBodyInput" rows="4" maxlength="5000" required placeholder="Tell members what Steve Connect is about, share updates or explain community guidelines."></textarea>
+            <label class="announcement-pin-label"><input id="announcementPinnedInput" type="checkbox"> Pin this announcement at the top</label>
+            <button id="publishAnnouncementButton" class="primary-button" type="submit">Publish announcement</button>
+            <p id="announcementMessage" class="message" role="status"></p>
+          </form>
+          <div id="communityAnnouncementFeed" class="announcement-feed"><p class="muted">Loading community updates…</p></div>
+        </section>
+        <section class="member-notifications" aria-labelledby="memberNotificationsTitle">
+          <div class="announcement-heading"><div><p class="eyebrow">YOUR UPDATES</p><h3 id="memberNotificationsTitle">Notifications</h3></div><span id="notificationCount" class="notification-count">0 new</span></div>
+          <div id="memberNotificationFeed" class="notification-feed"><p class="muted">Loading notifications…</p></div>
+        </section>
         <div class="community-shortcuts" aria-label="Quick links">
           <button class="community-shortcut" type="button" data-go-view="messages"><strong>Messages</strong><span>Chat with any approved member</span></button>
           <button class="community-shortcut" type="button" data-go-view="projects"><strong>Projects</strong><span>Open your projects and team tools</span></button>
