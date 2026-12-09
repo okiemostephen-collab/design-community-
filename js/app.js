@@ -661,7 +661,14 @@ async function loadMemberNotifications(){
     const body=document.createElement("p");body.textContent=row.message;
     const date=document.createElement("small");date.textContent=new Date(row.created_at).toLocaleString();
     card.append(title,body,date);feed.append(card);
-    if(!row.read_at)supabaseClient.from("member_notifications").update({read_at:new Date().toISOString()}).eq("id",row.id).eq("user_id",currentUser.id);
+    if(!row.read_at){
+      const readButton=document.createElement("button");readButton.type="button";readButton.className="notification-read-button";readButton.textContent="Mark as read";
+      readButton.addEventListener("click",async()=>{
+        const {error:readError}=await supabaseClient.from("member_notifications").update({read_at:new Date().toISOString()}).eq("id",row.id).eq("user_id",currentUser.id);
+        if(!readError)loadMemberNotifications();
+      });
+      card.append(readButton);
+    }
   });
 }
 async function publishAnnouncement(event){
