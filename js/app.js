@@ -1,3 +1,16 @@
+let memberNotificationChannel = null;
+function subscribeToMemberNotifications(){
+  if(!currentUser||!supabaseClient)return;
+  if(memberNotificationChannel)supabaseClient.removeChannel(memberNotificationChannel);
+  memberNotificationChannel=supabaseClient.channel("member-notifications-"+currentUser.id)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"member_notifications",filter:"user_id=eq."+currentUser.id},payload=>{
+      const n=payload.new||{};
+      loadMemberNotifications();
+      if("Notification" in window && Notification.permission==="granted"){
+        try{new Notification(n.title||"Steve Connect",{body:n.message||"You have a new update."});}catch(_){}
+      }
+    }).subscribe();
+}
 const supabaseUrl = window.SUPABASE_URL;
 const supabaseKey = window.SUPABASE_ANON_KEY;
 
@@ -250,6 +263,7 @@ function showDashboard(user, profile) {
   if(announcementForm)announcementForm.hidden=!isAdmin;
   loadAnnouncements();
   loadMemberNotifications();
+  subscribeToMemberNotifications();
   switchView("community");
   loadProjects();
 }
@@ -783,7 +797,7 @@ async function loadAdminMembers() {
             method:"POST",headers:{"Content-Type":"application/json","apikey":supabaseKey,"Authorization":"Bearer "+sessionData.session.access_token},
             body:JSON.stringify({userId:member.id})
           });
-          if(!response.ok){const detail=await response.json().catch(()=>({}));console.warn("Approval email not sent:",detail.error||response.status);}
+          if(!response.ok){const detail=await response.json().catch(()=>({}));showMessage(message,"Membership approved, but email was not sent: "+(detail.error||"email service unavailable"),true);}
         } catch(err){console.warn("Approval email notification failed:",err);}
       }
       showMessage(message, "Member account updated.");
@@ -928,6 +942,7 @@ function startApp() {
     if (event === "SIGNED_OUT") {
       currentUser = null;
       currentProfile = null;
+      if(memberNotificationChannel){supabaseClient.removeChannel(memberNotificationChannel);memberNotificationChannel=null;}
       showScreen("auth");
     }
   });
