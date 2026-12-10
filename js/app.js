@@ -672,6 +672,37 @@ async function loadProjectWorkspace(){
   showMessage(msg,"Workspace updated.");
   await loadProjectExtras();
 }
+function showProjectGuide(topic){
+  const title=document.getElementById("projectGuideAnswerTitle");
+  const text=document.getElementById("projectGuideAnswerText");
+  const action=document.getElementById("projectGuideAction");
+  if(!title||!text||!action)return;
+  const cards=[...document.querySelectorAll("#workspaceTasks .task-card")];
+  const todo=cards.filter(card=>card.dataset.taskStatus==="todo").length;
+  const active=cards.filter(card=>card.dataset.taskStatus==="in_progress").length;
+  const done=cards.filter(card=>card.dataset.taskStatus==="done").length;
+  const milestoneCount=document.querySelectorAll("#workspaceMilestones .milestone-card").length;
+  const memberCount=activeProjectMembers.length;
+  const answers={
+    next:todo
+      ?{title:"Your next step: choose a task",text:"There are "+todo+" task"+(todo===1?"":"s")+" waiting to start. Open Tasks, choose one, and change its status to In progress when you begin." ,target:"tasks",label:"Open Tasks"}
+      :active
+        ?{title:"Your next step: move work forward",text:"You have "+active+" task"+(active===1?"":"s")+" in progress. Check what is still needed, add a short update for your team, and mark each task complete when it is finished.",target:"tasks",label:"Review active tasks"}
+        :cards.length&&done===cards.length
+          ?{title:"Great progress — plan the next milestone",text:"Every current task is complete. Record the result, then create the next task or milestone if the project has more work to do.",target:"tasks",label:"Plan the next step"}
+          :{title:"Start by creating your first task",text:"A task turns a project goal into one clear piece of work. Give it a short title, describe the expected result, and assign it if someone is responsible.",target:"tasks",label:"Create your first task"},
+    tasks:{title:"Tasks are the small pieces of project work",text:"Create one task for each clear action. Add useful details, assign a teammate when needed, set a due date if there is one, then update its status: To do, In progress, or Completed.",target:"tasks",label:"Open the task board"},
+    milestones:{title:"Milestones are important checkpoints",text:milestoneCount?"This project currently has "+milestoneCount+" milestone"+(milestoneCount===1?"":"s")+". Use milestones for major results or stages, not every small action. Give each one a clear success condition and target date.":"There are no milestones yet. Add one for a major checkpoint, such as completing research, approving a first draft, or launching the final result.",target:"tasks",label:"Add a milestone"},
+    team:{title:"Good teamwork starts with clear ownership",text:memberCount+" member"+(memberCount===1?" is":"s are")+" currently listed in this project. Agree who owns each task, keep assignments realistic, and use the Team section to see who is involved.",target:"team",label:"Meet the team"},
+    updates:{title:"Keep everyone informed in one place",text:"Post a short update when work starts, a decision is made, or something is finished. Mention what changed, what is needed next, and who needs to know.",target:"shared",label:"Share an update"}
+  };
+  const answer=answers[topic]||answers.next;
+  title.textContent=answer.title;
+  text.textContent=answer.text;
+  action.textContent=answer.label+" →";
+  action.dataset.guideTarget=answer.target;
+  action.hidden=false;
+}
 function filterWorkspaceTasks(){
   const search=document.getElementById("taskBoardSearch");
   const status=document.getElementById("taskStatusFilter");
@@ -1269,6 +1300,13 @@ document.getElementById("pendingSignOut").addEventListener("click", signOut);
 document.getElementById("signOutButton").addEventListener("click", signOut);
 
 document.querySelectorAll("[data-workspace-tab]").forEach(button => button.addEventListener("click", () => setWorkspaceTab(button.dataset.workspaceTab)));
+document.querySelectorAll("[data-project-guide]").forEach(button=>button.addEventListener("click",()=>showProjectGuide(button.dataset.projectGuide)));
+document.getElementById("projectGuideAction")?.addEventListener("click",event=>{
+  const target=event.currentTarget.dataset.guideTarget;
+  setWorkspaceTab(target==="team"||target==="shared"?target:"tasks");
+  if(target==="tasks")document.getElementById("taskTitle")?.focus();
+  if(target==="shared")document.getElementById("projectCommentInput")?.focus();
+});
 document.getElementById("projectSearch")?.addEventListener("input",filterProjectCards);
 document.getElementById("taskBoardSearch")?.addEventListener("input",filterWorkspaceTasks);
 document.getElementById("taskStatusFilter")?.addEventListener("change",filterWorkspaceTasks);

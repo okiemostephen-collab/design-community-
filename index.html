@@ -215,6 +215,22 @@
               <button type="button" data-workspace-quick="update"><span>↗</span><strong>Share an update</strong><small>Keep everyone in the loop</small></button>
             </div>
           </section>
+          <section class="project-guide-card" data-workspace-panel="overview" aria-labelledby="projectGuideTitle">
+            <div class="project-guide-heading"><div><p class="eyebrow">INSTANT PROJECT HELP</p><h3 id="projectGuideTitle">Your Project Guide</h3><p>Simple explanations and practical next steps, based on the project you are viewing.</p></div><span class="project-guide-icon" aria-hidden="true">✦</span></div>
+            <div class="project-guide-questions" role="group" aria-label="Choose a project help topic">
+              <button type="button" data-project-guide="next">What should I do next?</button>
+              <button type="button" data-project-guide="tasks">How do tasks work?</button>
+              <button type="button" data-project-guide="milestones">What is a milestone?</button>
+              <button type="button" data-project-guide="team">How do I work with my team?</button>
+              <button type="button" data-project-guide="updates">How do I share progress?</button>
+            </div>
+            <div class="project-guide-answer" aria-live="polite">
+              <strong id="projectGuideAnswerTitle">Start with one clear action</strong>
+              <p id="projectGuideAnswerText">Choose a question above and Steve Connect will show you a simple explanation and the next place to go.</p>
+              <button id="projectGuideAction" type="button" class="project-guide-action" hidden>Open this section →</button>
+            </div>
+            <p class="project-guide-note">This is built-in project guidance, not an AI chatbot. It works instantly and does not send your project information to an external AI service.</p>
+          </section>
           <div class="workspace-forms" data-workspace-panel="tasks">
             <form id="taskForm" class="workspace-form"><h3>＋ Add a task</h3>
               <div class="task-template-area"><span class="task-template-label">Need an idea? Start with a template:</span><div class="task-template-list"><button type="button" data-task-template="research">Research</button><button type="button" data-task-template="draft">Create a first draft</button><button type="button" data-task-template="review">Review and improve</button></div></div><label for="taskTitle">Task title</label><input id="taskTitle" required maxlength="140" placeholder="What needs to be done?"><label for="taskDescription">Details</label><textarea id="taskDescription" rows="2" maxlength="1200" placeholder="Describe the expected result"></textarea><label for="taskAssignee">Assign to project member</label><select id="taskAssignee"><option value="">Unassigned</option></select><label for="taskMilestone">Milestone</label><select id="taskMilestone"><option value="">No milestone</option></select><label for="taskDueDate">Due date</label><input id="taskDueDate" type="date"><button class="primary-button" type="submit">Create task</button></form>

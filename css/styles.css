@@ -1117,3 +1117,20 @@ input:focus,textarea:focus,select:focus{border-color:#9b8bec!important;box-shado
 @media(prefers-reduced-motion:reduce){.workspace-quick-actions button{transition:none}.workspace-quick-actions button:hover{transform:none}}
 
 .project-script-line{margin:3px 0 0;color:#7656e8;font-size:clamp(20px,2.8vw,25px);line-height:1.2}
+
+
+/* PROJECT GUIDE — contextual, beginner-friendly help */
+.project-guide-card{margin:18px 0 22px;padding:clamp(17px,3vw,23px);border:1px solid #e4e9f5;border-radius:18px;background:linear-gradient(135deg,#f5f9ff 0%,#fff 56%,#f8f5ff 100%);box-shadow:0 8px 24px rgba(23,37,84,.045)}
+.project-guide-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.project-guide-heading h3{margin:3px 0 5px;color:#172554;font-size:clamp(19px,2.6vw,24px)}
+.project-guide-heading p:not(.eyebrow){margin:0;color:#64748b;font-size:13px;line-height:1.55}
+.project-guide-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#e5f2ff,#eee8ff);color:#7656e8;font-size:23px}
+.project-guide-questions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.project-guide-questions button{padding:9px 12px;border:1px solid #e1e5f1;border-radius:22px;background:#fff;color:#39486a;font-size:12px;font-weight:750;cursor:pointer}
+.project-guide-questions button:hover,.project-guide-questions button:focus-visible{border-color:#bcb2f5;background:#f5f2ff;color:#5e49c8}
+.project-guide-answer{padding:15px;border:1px solid #e6e9f3;border-radius:14px;background:#fff}
+.project-guide-answer strong{display:block;color:#172554;font-size:14px}
+.project-guide-answer p{margin:6px 0 0;color:#586780;font-size:13px;line-height:1.65}
+.project-guide-action{margin-top:12px;padding:9px 13px;border:0;border-radius:10px;background:linear-gradient(110deg,#1687f8,#7656e8);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.project-guide-note{margin:10px 0 0;color:#8490a5;font-size:10px;line-height:1.5}
+@media(max-width:600px){.project-guide-questions{display:grid;grid-template-columns:1fr 1fr}.project-guide-questions button{min-height:42px}.project-guide-questions button:last-child{grid-column:1/-1}}
