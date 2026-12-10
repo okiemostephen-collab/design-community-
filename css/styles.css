@@ -1013,3 +1013,18 @@ body.dashboard-active .announcement-composer label{color:#172033!important;font-
 body.dashboard-active .announcement-composer input,body.dashboard-active .announcement-composer textarea{background:#fff!important;color:#111827!important}
 @media(max-width:720px){.sc-guide-intro{grid-template-columns:1fr}.sc-guide-art{min-height:145px}.sc-journey-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.sc-journey-grid{grid-template-columns:1fr}.sc-journey-step{display:grid;grid-template-columns:38px 1fr;column-gap:10px;align-items:center}.sc-step-art{grid-row:span 2;margin:0}.sc-journey-step p{margin-top:3px}}
+
+
+/* Accessible password visibility and account recovery controls */
+.password-field{position:relative;width:100%}
+.password-field input{padding-right:54px}
+.password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:9px;background:transparent;color:#56627a;cursor:pointer}
+.password-toggle:hover{background:#eef2ff;color:var(--blue)}
+.password-toggle:focus-visible,.text-link:focus-visible{outline:3px solid rgba(8,123,255,.28);outline-offset:2px}
+.password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.text-link{display:inline-flex;align-items:center;justify-content:flex-end;width:100%;margin:7px 0 0;padding:3px 0;border:0;background:transparent;color:var(--blue);font-size:13px;font-weight:750;text-align:right}
+.text-link:hover{text-decoration:underline}
+.password-recovery-form{margin-top:4px}
+.password-recovery-form h2{margin-bottom:7px}
+.password-recovery-form .primary-button{margin-top:22px}
+.password-recovery-form .message{min-height:20px}

@@ -85,3 +85,10 @@ Use the approved [Steve Connect Premium Identity](https://www.canva.com/design/D
 ### Verification
 
 The GitHub Actions workflow checks the shared TypeScript contracts and the email-auth Edge Function. Run browser regression checks for sign-in, registration, approval, announcements, projects, messages, profile updates, admin actions, and notifications before merging any frontend or backend deployment.
+
+
+## Password recovery
+
+The sign-in screen includes an accessible password visibility control and a Supabase Auth password-recovery flow. The reset link returns to the app, where the user enters and confirms a new password. Add `https://okiemostephen-collab.github.io/design-community/` to Supabase Authentication > URL Configuration > Redirect URLs. Email delivery still depends on the configured Supabase email provider and recovery template.
+
+The password visibility control is authored in TypeScript at `src/auth/password-visibility.ts` and shipped as `js/typed/auth-ui.js`. Database types are generated from the connected Steve Connect Supabase schema. Python/FastAPI remains the final phase.

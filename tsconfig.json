@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["DOM", "ES2017"],
+    "strict": true,
+    "skipLibCheck": true,
+    "module": "ES2020"
+  },
+  "files": ["src/auth/password-visibility.ts", "supabase/database.types.ts"]
+}
