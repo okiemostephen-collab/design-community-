@@ -195,17 +195,6 @@ function setPasswordRecoveryMode(enabled) {
   }
 }
 
-function bindPasswordVisibility(button) {
-  const input = document.getElementById(button.dataset.togglePassword);
-  if (!input) return;
-  const visible = input.type === "password";
-  input.type = visible ? "text" : "password";
-  button.setAttribute("aria-pressed", String(visible));
-  button.setAttribute("aria-label", visible ? "Hide password" : "Show password");
-  button.querySelector(".eye-visible").hidden = visible;
-  button.querySelector(".eye-hidden").hidden = !visible;
-}
-
 async function sendPasswordReset() {
   if (!supabaseClient) {
     showMessage(authMessage, "Password recovery is unavailable until the connection is ready.", true);
@@ -1182,7 +1171,7 @@ document.getElementById("forgotPasswordButton").addEventListener("click", sendPa
 document.getElementById("passwordRecoveryForm").addEventListener("submit", saveRecoveredPassword);
 document.getElementById("backToSignInButton").addEventListener("click", leavePasswordRecovery);
 document.querySelectorAll("[data-toggle-password]").forEach(button => {
-  button.addEventListener("click", () => bindPasswordVisibility(button));
+  button.addEventListener("click", () => window.SteveAuthUI.togglePasswordVisibility(button));
 });
 document.getElementById("resendConfirmationButton").addEventListener("click", resendConfirmationEmail);
 document.getElementById("email").addEventListener("input", () => {
