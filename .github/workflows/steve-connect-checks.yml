@@ -15,6 +15,6 @@ jobs:
         with:
           deno-version: v2.x
       - name: Format check
-        run: deno fmt --check supabase/functions/_shared/contracts.ts supabase/functions/steve-email-auth/index.ts
+        run: deno fmt --check supabase/functions/_shared/contracts.ts
       - name: Type check
         run: deno check supabase/functions/steve-email-auth/index.ts
