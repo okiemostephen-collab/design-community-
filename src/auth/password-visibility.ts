@@ -26,7 +26,7 @@ window.SteveAuthUI = {
 
     const visibleIcon = button.querySelector<SVGElement>(".eye-visible");
     const hiddenIcon = button.querySelector<SVGElement>(".eye-hidden");
-    if (visibleIcon) visibleIcon.hidden = shouldReveal;
-    if (hiddenIcon) hiddenIcon.hidden = !shouldReveal;
+    if (visibleIcon) visibleIcon.toggleAttribute("hidden", shouldReveal);
+    if (hiddenIcon) hiddenIcon.toggleAttribute("hidden", !shouldReveal);
   },
 };
