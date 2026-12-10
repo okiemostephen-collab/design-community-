@@ -1115,3 +1115,5 @@ input:focus,textarea:focus,select:focus{border-color:#9b8bec!important;box-shado
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:760px){.workspace-quick-actions{grid-template-columns:1fr}.project-discovery-tools{flex-wrap:wrap}.project-discovery-tools small{width:100%;padding-left:32px}.task-board-tools{align-items:stretch;flex-direction:column}.task-board-tools select{width:100%}}
 @media(prefers-reduced-motion:reduce){.workspace-quick-actions button{transition:none}.workspace-quick-actions button:hover{transform:none}}
+
+.project-script-line{margin:3px 0 0;color:#7656e8;font-size:clamp(20px,2.8vw,25px);line-height:1.2}
