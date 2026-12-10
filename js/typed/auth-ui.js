@@ -18,8 +18,8 @@ window.SteveAuthUI = {
         const visibleIcon = button.querySelector(".eye-visible");
         const hiddenIcon = button.querySelector(".eye-hidden");
         if (visibleIcon)
-            visibleIcon.hidden = shouldReveal;
+            visibleIcon.toggleAttribute("hidden", shouldReveal);
         if (hiddenIcon)
-            hiddenIcon.hidden = !shouldReveal;
+            hiddenIcon.toggleAttribute("hidden", !shouldReveal);
     },
 };
