@@ -1,3 +1,5 @@
+import { readEmailAuthRequest, readRateLimitAttempt } from "../_shared/contracts.ts";
+
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 
 function readKey(mapName: string, legacyName: string): string {
@@ -49,7 +51,7 @@ async function callRateRpc(name: string, email: string) {
   });
   const payload = await response.json().catch(() => null);
   if (!response.ok) throw new Error("Email protection is temporarily unavailable.");
-  return payload;
+  return readRateLimitAttempt(payload);
 }
 
 Deno.serve(async (req: Request) => {
@@ -72,9 +74,11 @@ Deno.serve(async (req: Request) => {
   try {
     const declaredLength = Number(req.headers.get("content-length") || 0);
     if (declaredLength > 8192) return reply({ error: "Request is too large." }, 413, corsOrigin);
-    const body = await req.json();
-    const action = body?.action;
-    const email = String(body?.email || "").trim().toLowerCase();
+    const parsedBody = readEmailAuthRequest(await req.json());
+    if (!parsedBody) return reply({ error: "Invalid request body." }, 400, corsOrigin);
+    const body = parsedBody;
+    const action = body.action;
+    const email = String(body.email || "").trim().toLowerCase();
 
     // Match whitespace correctly; never accept literal backslash-s characters.
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) {
