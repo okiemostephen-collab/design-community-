@@ -13,8 +13,14 @@ export interface RateLimitAttempt {
   cooldown_until?: string | null;
 }
 
-export function readEmailAuthRequest(value: unknown): EmailAuthRequestBody | null {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+export function readEmailAuthRequest(
+  value: unknown,
+): EmailAuthRequestBody | null {
+  if (
+    typeof value !== "object" || value === null || Array.isArray(value)
+  ) {
+    return null;
+  }
   return value as EmailAuthRequestBody;
 }
 
@@ -33,8 +39,9 @@ export function readRateLimitAttempt(value: unknown): RateLimitAttempt {
     ...(typeof record.attempts_remaining === "number"
       ? { attempts_remaining: record.attempts_remaining }
       : {}),
-    ...(typeof record.cooldown_until === "string" || record.cooldown_until === null
+    ...(typeof record.cooldown_until === "string" ||
+        record.cooldown_until === null
       ? { cooldown_until: record.cooldown_until }
-      : {})
+      : {}),
   };
 }
