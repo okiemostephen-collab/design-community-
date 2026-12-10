@@ -7,5 +7,5 @@
     "module": "none",
     "outFile": "js/typed/auth-ui.js"
   },
-  "files": ["src/auth/password-visibility.ts"]
+  "files": ["src/auth/password-visibility.ts", "supabase/database.types.ts"]
 }
