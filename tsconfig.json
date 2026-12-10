@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["DOM", "ES2017"],
+    "strict": true,
+    "skipLibCheck": true,
+    "module": "none",
+    "outFile": "js/typed/auth-ui.js"
+  },
+  "files": ["src/auth/password-visibility.ts"]
+}
