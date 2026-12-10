@@ -1207,3 +1207,194 @@ input:focus,textarea:focus,select:focus{border-color:#7893e8!important;box-shado
 a{color:#3157d5}
 ::selection{background:#dce6ff;color:#14213d}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+
+/* STEVE CONNECT — CHROMATIC WHITE DESIGN SYSTEM
+   Inspired by the clarity of Asana/Notion and the expressive status colours
+   of monday.com. Original Steve Connect styling; white remains the canvas. */
+:root{
+  --sc-canvas:#ffffff;
+  --sc-ink:#17233d;
+  --sc-muted:#66748b;
+  --sc-primary:#3457e8;
+  --sc-primary-deep:#2946c4;
+  --sc-violet:#7654e8;
+  --sc-cyan:#149eb8;
+  --sc-teal:#16856e;
+  --sc-coral:#e96b62;
+  --sc-amber:#c98a1d;
+  --sc-pink:#d94c91;
+  --sc-line:#e7ebf3;
+  --sc-blue-wash:#edf2ff;
+  --sc-violet-wash:#f3efff;
+  --sc-cyan-wash:#eaf8fb;
+  --sc-teal-wash:#eaf7f2;
+  --sc-coral-wash:#fff1ed;
+  --sc-amber-wash:#fff7e8;
+  --sc-pink-wash:#fff0f7;
+  --background:#fff;
+  --surface:#fff;
+  --panel:#fff;
+  --navy:var(--sc-ink);
+  --text:#26344b;
+  --muted:var(--sc-muted);
+  --blue:var(--sc-primary);
+  --violet:var(--sc-violet);
+  --success:var(--sc-teal);
+  --border:var(--sc-line);
+}
+html,body{background:#fff!important;color:var(--sc-ink)}
+body{font-family:"DM Sans","Inter",Arial,sans-serif}
+h1,h2,h3,h4{color:var(--sc-ink)}
+a{color:var(--sc-primary)}
+::selection{background:#dce5ff;color:#17233d}
+.topbar{background:rgba(255,255,255,.97)!important;border-bottom:1px solid #e9edf5;box-shadow:0 5px 22px rgba(28,45,89,.055)}
+.brand{color:var(--sc-ink)}
+.brand span{color:var(--sc-primary)}
+.brand-symbol{filter:drop-shadow(0 4px 7px rgba(52,87,232,.15))}
+.status{color:#748198}
+.container{background:transparent}
+.panel,.workspace-form,.project-card,.task-card,.milestone-card,.my-task-card{
+  background:#fff;border-color:var(--sc-line);box-shadow:0 7px 24px rgba(28,45,89,.055)
+}
+.primary-button,.project-guide-action{
+  background:linear-gradient(110deg,#3457e8 0%,#5b55e9 54%,#7654e8 100%)!important;
+  border:1px solid transparent!important;color:#fff!important;
+  box-shadow:0 8px 19px rgba(74,83,220,.22)
+}
+.primary-button:hover,.project-guide-action:hover{
+  background:linear-gradient(110deg,#2946c4,#6444d4)!important;
+  box-shadow:0 10px 23px rgba(74,83,220,.26)
+}
+.secondary-button{background:#fff!important;color:#3457e8!important;border:1px solid #cfd8f2!important}
+.secondary-button:hover{background:#edf2ff!important;border-color:#aebdf0!important}
+.nav-button{transition:background .18s ease,color .18s ease,border-color .18s ease}
+.nav-button.active{background:linear-gradient(110deg,#edf2ff,#f3efff)!important;color:#344ec5!important;border:1px solid #e1e5fb}
+.nav-button.active .nav-mark{stroke:#3457e8}
+.nav-button:nth-child(2) .nav-mark{color:#7654e8}
+.nav-button:nth-child(3) .nav-mark{color:#149eb8}
+.nav-button:nth-child(4) .nav-mark{color:#e96b62}
+.nav-button:nth-child(5) .nav-mark{color:#16856e}
+.eyebrow{color:#7654e8;letter-spacing:.12em;font-weight:800}
+.intro h1{color:#17233d}
+.intro-tags span{border-color:#e2e8f7;background:#f7f9ff;color:#4a5b78}
+.intro-tags span:nth-child(3n+1){background:#edf2ff;border-color:#dce5ff;color:#3457c5}
+.intro-tags span:nth-child(3n+2){background:#f3efff;border-color:#e6ddff;color:#6849ca}
+.intro-tags span:nth-child(3n){background:#eaf8fb;border-color:#d7f0f4;color:#137c93}
+.auth-panel{border-top:4px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(100deg,#3457e8,#7654e8,#e96b62) border-box}
+.tabs{background:#f5f7fc;border:1px solid #e9edf5;border-radius:13px;padding:4px}
+.tab.active{background:#fff;color:#3457e8;box-shadow:0 3px 10px rgba(35,54,112,.09)}
+input,textarea,select{border-color:#dfe5ef}
+input:focus,textarea:focus,select:focus{border-color:#8298ef!important;box-shadow:0 0 0 3px rgba(52,87,232,.12)!important}
+.text-link{color:#3457e8}
+.password-toggle:hover{background:#edf2ff;color:#3457e8}
+
+/* Colour has a job: each workspace area gets a controlled accent. */
+.workspace-tabs{background:#f6f8fc!important;border:1px solid #e7ebf3!important}
+.workspace-tab{border:1px solid transparent;color:#63718a}
+.workspace-tab.active{background:#fff!important;border-color:#dce4fb!important;color:#3457c5!important;box-shadow:0 3px 10px rgba(40,61,132,.08)!important}
+.workspace-quick-start{background:linear-gradient(135deg,#fff 0%,#f8faff 70%,#fbf8ff 100%)!important;border:1px solid #e5eaf5!important}
+.workspace-quick-actions button{border-color:#e7ebf3!important;background:#fff!important}
+.workspace-quick-actions button:nth-child(4n+1)>span{background:var(--sc-blue-wash)!important;color:#3457e8!important}
+.workspace-quick-actions button:nth-child(4n+2)>span{background:var(--sc-violet-wash)!important;color:#7654e8!important}
+.workspace-quick-actions button:nth-child(4n+3)>span{background:var(--sc-cyan-wash)!important;color:#1492aa!important}
+.workspace-quick-actions button:nth-child(4n)>span{background:var(--sc-coral-wash)!important;color:#d65e52!important}
+.workspace-quick-actions button:hover{border-color:#cbd6f5!important;box-shadow:0 9px 20px rgba(40,61,132,.09)!important}
+.project-discovery-tools{border-color:#e5eaf4;background:#fff}
+.project-discovery-tools>span{color:#7654e8}
+.task-template-area{background:linear-gradient(110deg,#f3efff,#edf6ff)!important;border-color:#e4e5fa!important}
+.task-template-list button{background:#fff;border-color:#ddd7fb!important;color:#6849ca!important}
+.task-template-list button:hover{background:#f5f1ff!important}
+.project-guide-card,.project-guided-panel{
+  background:linear-gradient(112deg,#edf3ff 0%,#f5f0ff 52%,#fff3ef 100%)!important;
+  border:1px solid #e5e6f6!important;box-shadow:0 9px 24px rgba(45,61,130,.055)!important
+}
+.project-guide-heading h3,.project-guided-heading h3{color:#17233d}
+.project-guide-icon,.project-guided-spark{background:linear-gradient(135deg,#e3edff,#eee6ff)!important;color:#674fe0!important;border-color:#dedffc!important}
+.project-guide-questions button{background:#fff;border-color:#e3e7f1;color:#40516d}
+.project-guide-questions button:hover,.project-guide-questions button:focus-visible{background:#f3efff!important;border-color:#d8cdfb!important;color:#6849ca!important}
+.project-guide-answer{background:#fff;border-color:#e4e9f3}
+.project-guide-action{background:linear-gradient(110deg,#3457e8,#7654e8)!important}
+.project-guided-step{background:rgba(255,255,255,.86)!important;border-color:#e4e8f2!important}
+.project-step-number{background:linear-gradient(135deg,#3457e8,#7654e8)!important}
+.project-step-link{color:#3457c5!important}
+.workspace-team-panel{background:linear-gradient(120deg,#f0f7ff,#f7f3ff)!important;border-color:#e3e8f4!important}
+.workspace-team-card{background:#fff!important;border-color:#e4e9f2!important}
+.workspace-team-avatar{background:linear-gradient(135deg,#149eb8,#3457e8)!important}
+
+/* Project cards get a quiet colour identity without tinting the whole page. */
+.project-grid .project-card{position:relative;overflow:hidden;border-top:3px solid #3457e8}
+.project-grid .project-card:nth-child(4n+2){border-top-color:#7654e8}
+.project-grid .project-card:nth-child(4n+3){border-top-color:#149eb8}
+.project-grid .project-card:nth-child(4n){border-top-color:#e96b62}
+.project-card h3{color:#17233d}
+.project-tag{background:#edf2ff;color:#3457c5;border:1px solid #dfe7ff}
+.project-card:nth-child(4n+2) .project-tag{background:#f3efff;color:#6849ca;border-color:#e8ddff}
+.project-card:nth-child(4n+3) .project-tag{background:#eaf8fb;color:#137c93;border-color:#d8f0f4}
+.project-card:nth-child(4n) .project-tag{background:#fff1ed;color:#c65b50;border-color:#ffe1d8}
+.workspace-progress .progress-track{background:#edf0f7}
+.workspace-progress .progress-track i{background:linear-gradient(90deg,#149eb8 0%,#3457e8 48%,#7654e8 78%,#e96b62 100%)}
+
+/* Task boards: status colour is readable and consistent, not random decoration. */
+body.dashboard-active .task-column,
+.task-column{background:#f7f9fd;border:1px solid #e8edf5;border-radius:15px}
+body.dashboard-active .task-column:nth-child(2),
+.task-column:nth-child(2){background:#f7f5ff}
+body.dashboard-active .task-column:nth-child(3),
+.task-column:nth-child(3){background:#f1fafb}
+body.dashboard-active .task-card,
+.task-card{background:#fff!important;border:1px solid #e5eaf3!important;border-left:3px solid #9aa9c9!important;color:#26344b!important;box-shadow:0 3px 10px rgba(30,48,92,.045)}
+body.dashboard-active .task-card strong,.task-card strong{color:#17233d!important}
+body.dashboard-active .task-card p,.task-card p,
+body.dashboard-active .task-card small,.task-card small{color:#66748b!important}
+body.dashboard-active .task-card:nth-child(3n+1){border-left-color:#3457e8!important}
+body.dashboard-active .task-card:nth-child(3n+2){border-left-color:#7654e8!important}
+body.dashboard-active .task-card:nth-child(3n){border-left-color:#149eb8!important}
+body.dashboard-active .task-card-actions select{background:#fff!important;color:#26344b!important;border-color:#dfe5ef!important}
+.milestone-card{border-top:3px solid #149eb8!important;background:#fff!important;color:#26344b!important}
+.milestone-card:nth-child(3n+2){border-top-color:#7654e8!important}
+.milestone-card:nth-child(3n){border-top-color:#e96b62!important}
+body.dashboard-active .my-task-card{border-left:3px solid #3457e8!important;background:#fff!important;color:#26344b!important}
+body.dashboard-active .my-task-card:nth-child(3n+2){border-left-color:#7654e8!important}
+body.dashboard-active .my-task-card:nth-child(3n){border-left-color:#149eb8!important}
+
+/* Conversation and community: warmer accent colours, same white canvas. */
+body.dashboard-active .chat-panel{background:#fff!important}
+body.dashboard-active .chat-header{border-bottom-color:#e7ebf3}
+body.dashboard-active .chat-bubble{background:#f0f3fa!important;color:#26344b!important;border:1px solid #e6eaf2}
+body.dashboard-active .chat-bubble.mine{background:linear-gradient(120deg,#3457e8,#7654e8)!important;color:#fff!important;border:0}
+body.dashboard-active .person-row{background:#fff!important;border-color:#e8edf4!important}
+body.dashboard-active .person-row:hover{background:#f4f7ff!important}
+body.dashboard-active .project-notification,
+body.dashboard-active .project-comment,
+body.dashboard-active .project-file-row,
+body.dashboard-active .project-activity-row{background:#fff!important;border-color:#e6ebf3!important;color:#26344b!important}
+body.dashboard-active .project-notification.unread{border-left:4px solid #3457e8!important;background:#f1f5ff!important}
+.community-shortcut:nth-child(4n+1){border-top:3px solid #3457e8}
+.community-shortcut:nth-child(4n+2){border-top:3px solid #7654e8}
+.community-shortcut:nth-child(4n+3){border-top:3px solid #149eb8}
+.community-shortcut:nth-child(4n){border-top:3px solid #e96b62}
+.sc-community-motto,.project-script-line{color:#7654e8!important}
+.sc-step-art{background:linear-gradient(135deg,#edf2ff,#f3efff)}
+.sc-journey-step:nth-child(3n+2) .sc-step-art{background:linear-gradient(135deg,#eaf8fb,#edf2ff)}
+.sc-journey-step:nth-child(3n) .sc-step-art{background:linear-gradient(135deg,#fff1ed,#fff7e8)}
+.announcement-card{border-left:3px solid #3457e8}
+.announcement-card:nth-child(3n+2){border-left-color:#7654e8}
+.announcement-card:nth-child(3n){border-left-color:#149eb8}
+
+/* Admin data remains clear; accents are limited to the edges and metrics. */
+body.dashboard-active .admin-stat{background:#fff!important;border:1px solid #e6ebf3!important;border-top:3px solid #3457e8!important;color:#17233d!important;box-shadow:0 5px 16px rgba(30,48,92,.045)}
+body.dashboard-active .admin-stat:nth-child(4n+2){border-top-color:#7654e8!important}
+body.dashboard-active .admin-stat:nth-child(4n+3){border-top-color:#149eb8!important}
+body.dashboard-active .admin-stat:nth-child(4n){border-top-color:#e96b62!important}
+body.dashboard-active .admin-stat strong,body.dashboard-active .admin-stat span{color:#26344b!important}
+.badge-success,.status-success{background:#eaf7f2!important;color:#126b59!important;border-color:#d3eee3!important}
+.project-notification.unread{border-left-color:#3457e8!important}
+::selection{background:#dce5ff;color:#17233d}
+@media(max-width:760px){
+  .project-grid .project-card{border-radius:15px}
+  .workspace-tabs{background:#f6f8fc!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-button,.workspace-quick-actions button{transition:none!important}
+}
