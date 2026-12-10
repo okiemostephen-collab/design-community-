@@ -59,3 +59,29 @@ The production Supabase project uses the `steve-email-auth` Edge Function for ac
 Supabase's built-in email provider has a separate project-wide sending quota. This per-email cooldown does not increase that quota. Configure custom SMTP in Supabase Authentication settings before production-scale delivery.
 
 CORS origin checks are not a substitute for CAPTCHA or provider-level abuse protection. Enable Supabase Auth CAPTCHA (Turnstile or hCaptcha) before broad public registration.
+
+
+## Steve Connect upgrade architecture
+
+The existing HTML/CSS/JavaScript application remains the production interface during the gradual upgrade. Existing authentication, member approval, community announcements, projects, tasks, milestones, comments, file uploads, direct messages, profiles, admin tools, and notifications must continue working.
+
+### Approved visual identity
+
+Use the approved [Steve Connect Premium Identity](https://www.canva.com/design/DAHdKy2Hw2Y/XyLzTy5lQV8FwSRSe2dqPA/edit) as the brand source of truth:
+- SC monogram: preserve the approved monogram; use the correct light/dark and monochrome variants for contrast.
+- Core palette: Electric Blue `#087BFF`, Deep Navy `#080F2B`, Royal Violet `#8B35F5`, Cyan `#16D9F5`, and White `#FFFFFF`.
+- Keep the approved Community, Projects, Messages, Profile, and Admin section-mark system consistent.
+- Do not replace approved artwork with emoji or unrelated stock imagery. Use the approved exported assets when available.
+- Keep the interface responsive, clear, image-led, and easy to navigate. Visual upgrades must not remove or hide existing functionality.
+
+### Technology rollout
+
+1. **TypeScript foundation (current phase):** shared request/response contracts for Edge Functions and a typed snapshot of the live database schema. The existing browser JavaScript remains in place while it is migrated in small, testable modules.
+2. **SQL/PostgreSQL:** version-controlled schema and migrations, verified indexes, constraints, and least-privilege RLS policies. Do not weaken row security to silence advisor warnings.
+3. **Deno + TypeScript:** typed Supabase Edge Functions for secure authentication, approvals, notifications, and integration workflows.
+4. **Frontend completion:** gradually migrate feature modules to TypeScript while retaining the existing HTML/CSS presentation and all current user journeys.
+5. **Python/FastAPI (final phase):** add the separately hosted intelligence, analytics, and automation service only after the frontend, database, and Edge Function foundations are stable.
+
+### Verification
+
+The GitHub Actions workflow checks the shared TypeScript contracts and the email-auth Edge Function. Run browser regression checks for sign-in, registration, approval, announcements, projects, messages, profile updates, admin actions, and notifications before merging any frontend or backend deployment.
