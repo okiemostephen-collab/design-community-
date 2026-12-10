@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) {
       return reply({ error: "Enter a valid email address." }, 400, corsOrigin);
     }
-    if (action !== "signup" && action !== "resend") {
+    if (!isEmailAuthAction(action)) {
       return reply({ error: "Unsupported email action." }, 400, corsOrigin);
     }
     if (action === "signup" && (typeof body.password !== "string" || body.password.length < 6 || body.password.length > 128)) {
