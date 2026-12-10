@@ -736,7 +736,7 @@ async function enablePhoneAlerts(){
     }
 
     const {error:updateError}=await supabaseClient.from("notification_preferences").update({
-      push_enabled:pushReady,activated_at:new Date().toISOString(),updated_at:new Date().toISOString()
+      push_enabled:pushReady,push_enabled_at:pushReady?new Date().toISOString():null,updated_at:new Date().toISOString()
     }).eq("user_id",currentUser.id);
     if(updateError)throw updateError;
     if(pushReady){
