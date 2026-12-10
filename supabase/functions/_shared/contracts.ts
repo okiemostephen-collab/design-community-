@@ -1,5 +1,9 @@
 export type EmailAuthAction = "signup" | "resend";
 
+export function isEmailAuthAction(value: unknown): value is EmailAuthAction {
+  return value === "signup" || value === "resend";
+}
+
 export interface EmailAuthRequestBody {
   action?: unknown;
   email?: unknown;
