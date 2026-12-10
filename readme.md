@@ -85,3 +85,10 @@ Use the approved [Steve Connect Premium Identity](https://www.canva.com/design/D
 ### Verification
 
 The GitHub Actions workflow checks the shared TypeScript contracts and the email-auth Edge Function. Run browser regression checks for sign-in, registration, approval, announcements, projects, messages, profile updates, admin actions, and notifications before merging any frontend or backend deployment.
+
+
+## Authentication improvements
+
+The sign-in panel includes an accessible show/hide password control and a password-recovery flow. The recovery link returns to the same GitHub Pages application, where a user can enter and confirm a new password. Configure the exact production site URL in Supabase Authentication's URL Configuration > Redirect URLs so password reset emails may safely return to the app.
+
+The password visibility helper is authored in TypeScript and compiled to `js/typed/auth-ui.js`. The generated `supabase/database.types.ts` file is refreshed from the connected production schema. Python/FastAPI remains intentionally deferred until the frontend, database, and Edge Function foundations are stable.
