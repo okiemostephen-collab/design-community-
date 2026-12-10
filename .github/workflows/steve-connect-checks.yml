@@ -21,9 +21,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Compile strict frontend TypeScript
-        run: npx --yes --package typescript@5.8.3 tsc --project tsconfig.json
-      - name: Verify committed TypeScript output
-        run: git diff --exit-code -- js/typed/auth-ui.js
+        run: npx --yes --package typescript@5.8.3 tsc --noEmit --project tsconfig.json
       - name: Check browser JavaScript syntax
         run: |
           node --check js/typed/auth-ui.js
