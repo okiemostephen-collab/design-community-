@@ -507,6 +507,22 @@ function switchView(viewName, options = {}) {
 let activeProjectId = null;
 let activeProject = null;
 let activeProjectMembers = [];
+let activeWorkspaceTab = "overview";
+
+function setWorkspaceTab(tabName) {
+  const allowed = ["overview", "tasks", "team", "shared"];
+  const next = allowed.includes(tabName) ? tabName : "overview";
+  activeWorkspaceTab = next;
+  document.querySelectorAll("[data-workspace-tab]").forEach(button => {
+    const active = button.dataset.workspaceTab === next;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  document.querySelectorAll("[data-workspace-panel]").forEach(panel => {
+    panel.hidden = panel.dataset.workspacePanel !== next;
+  });
+}
 
 function makeProjectButton(label, className, handler) {
   const button=document.createElement("button");
@@ -549,6 +565,7 @@ async function loadProjects() {
 }
 async function openProject(project){
   activeProjectId=project.id;activeProject=project;
+  setWorkspaceTab("overview");
   document.getElementById("projectWorkspace").hidden=false;
   document.getElementById("projectBrowse").hidden=true;
   document.getElementById("workspaceTitle").textContent=project.title;
@@ -615,6 +632,24 @@ async function loadProjectWorkspace(){
     row.append(title,date,status);mileList.append(row);
   });
   document.getElementById("workspaceMemberCount").textContent=activeProjectMembers.length+" members";
+  const teamHost=document.getElementById("workspaceTeamList");
+  if(teamHost){
+    teamHost.replaceChildren();
+    if(!activeProjectMembers.length){
+      const empty=document.createElement("p");empty.className="muted";empty.textContent="Your team will appear here when members join this project.";teamHost.append(empty);
+    } else {
+      activeProjectMembers.forEach(member=>{
+        const card=document.createElement("article");card.className="workspace-team-card";
+        const avatar=document.createElement("div");avatar.className="workspace-team-avatar";
+        if(member.profiles?.avatar_url){const img=document.createElement("img");img.src=member.profiles.avatar_url;img.alt="";avatar.append(img);}
+        else avatar.textContent=(member.profiles?.full_name||"M").trim().slice(0,1).toUpperCase();
+        const details=document.createElement("div");details.className="workspace-team-details";
+        const name=document.createElement("strong");name.textContent=member.profiles?.full_name||"Project member";
+        const role=document.createElement("small");role.textContent=member.user_id===activeProject?.owner_id?"Project owner":(member.member_role||"Member").replace(/_/g," ");
+        details.append(name,role);card.append(avatar,details);teamHost.append(card);
+      });
+    }
+  }
   showMessage(msg,"Workspace updated.");
   await loadProjectExtras();
 }
@@ -1187,6 +1222,14 @@ document.getElementById("email").addEventListener("input", () => {
 document.getElementById("pendingSignOut").addEventListener("click", signOut);
 document.getElementById("signOutButton").addEventListener("click", signOut);
 
+document.querySelectorAll("[data-workspace-tab]").forEach(button => button.addEventListener("click", () => setWorkspaceTab(button.dataset.workspaceTab)));
+document.querySelectorAll("[data-project-action]").forEach(button => button.addEventListener("click", () => {
+  const action=button.dataset.projectAction;
+  const target=action==="create"?"projectForm":action==="my-work"?"myWorkList":"projectList";
+  const element=document.getElementById(target);
+  if(action==="create") document.getElementById("projectTitle")?.focus();
+  if(element) element.scrollIntoView({behavior:"smooth",block:"center"});
+}));
 document.getElementById("projectForm").addEventListener("submit", createProject);
 document.getElementById("announcementForm")?.addEventListener("submit", publishAnnouncement);
 document.getElementById("enablePhoneAlerts")?.addEventListener("click", enablePhoneAlerts);

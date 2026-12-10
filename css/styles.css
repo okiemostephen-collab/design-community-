@@ -1028,3 +1028,36 @@ body.dashboard-active .announcement-composer input,body.dashboard-active .announ
 .password-recovery-form h2{margin-bottom:7px}
 .password-recovery-form .primary-button{margin-top:22px}
 .password-recovery-form .message{min-height:20px}
+
+
+/* GUIDED PROJECT WORKSPACE — 2026 */
+.project-guided-panel{position:relative;overflow:hidden;margin:18px 0 22px;padding:clamp(18px,3vw,26px);border:1px solid rgba(116,137,255,.22);border-radius:22px;background:radial-gradient(circle at 95% 0%,rgba(139,53,245,.22),transparent 34%),linear-gradient(130deg,#101b3d,#111a35 62%,#14264a);color:#f7f9ff;box-shadow:0 16px 38px rgba(8,15,43,.16)}
+.project-guided-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.project-guided-heading .eyebrow{color:#79b8ff}
+.project-guided-heading h3{margin:2px 0 7px;color:#fff;font-size:clamp(20px,3vw,27px);letter-spacing:-.7px}
+.project-guided-heading p:not(.eyebrow){margin:0;color:#c4d0ed;line-height:1.6;font-size:13px}
+.project-guided-spark{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(160,178,255,.28);border-radius:14px;background:rgba(255,255,255,.08);color:#9edfff;font-size:24px}
+.project-guided-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.project-guided-step{display:flex;gap:12px;min-width:0;padding:15px;border:1px solid rgba(167,185,255,.16);border-radius:16px;background:rgba(255,255,255,.055)}
+.project-step-number{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#087BFF,#8B35F5);color:#fff;font-size:12px;font-weight:850}
+.project-guided-step strong{display:block;color:#fff;font-size:14px}
+.project-guided-step p{margin:5px 0 10px;color:#bdc9e5;font-size:12px;line-height:1.5}
+.project-step-link{padding:0;border:0;background:none;color:#82caff;font-size:12px;font-weight:800;cursor:pointer}
+.project-step-link:hover{color:#fff}
+.workspace-tabs{display:flex;gap:7px;overflow-x:auto;margin:14px 0 18px;padding:5px;border:1px solid rgba(120,143,206,.2);border-radius:15px;background:rgba(11,23,51,.06);scrollbar-width:thin}
+.workspace-tab{flex:0 0 auto;min-height:40px;padding:9px 16px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.workspace-tab.active{border-color:rgba(8,123,255,.24);background:linear-gradient(115deg,rgba(8,123,255,.13),rgba(139,53,245,.13));color:#2455bd;box-shadow:0 4px 12px rgba(8,30,80,.06)}
+.workspace-heading-hint{display:block;margin-top:4px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:0}
+.workspace-team-panel{margin:18px 0;padding:20px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(145deg,rgba(8,123,255,.045),rgba(139,53,245,.045))}
+.workspace-team-panel h3{margin:3px 0 5px}
+.workspace-team-panel>div:first-child>.muted{margin:0;font-size:12px}
+.workspace-team-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:16px}
+.workspace-team-card{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--panel,#fff)}
+.workspace-team-avatar{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;overflow:hidden;border-radius:50%;background:linear-gradient(135deg,#087BFF,#8B35F5);color:#fff;font-weight:850}
+.workspace-team-avatar img{width:100%;height:100%;object-fit:cover}
+.workspace-team-details{display:grid;gap:3px;min-width:0}
+.workspace-team-details strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.workspace-team-details small{color:var(--muted);font-size:11px;text-transform:capitalize}
+[data-workspace-panel][hidden]{display:none!important}
+@media(max-width:760px){.project-guided-steps{grid-template-columns:1fr}.project-guided-step{padding:13px}.workspace-tabs{margin:12px -2px 16px}.workspace-tab{padding:9px 13px}.workspace-team-list{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.project-step-link{transition:none}}
