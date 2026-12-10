@@ -180,6 +180,110 @@ async function resendConfirmationEmail() {
   }
 }
 
+function setPasswordRecoveryMode(enabled) {
+  const tabs = document.querySelector(".auth-panel .tabs");
+  const recoveryForm = document.getElementById("passwordRecoveryForm");
+  if (tabs) tabs.hidden = enabled;
+  authForm.hidden = enabled;
+  recoveryForm.hidden = !enabled;
+  if (enabled) {
+    showScreen("auth");
+    document.getElementById("newPassword").value = "";
+    document.getElementById("confirmNewPassword").value = "";
+    showMessage(document.getElementById("passwordRecoveryMessage"), "");
+    document.getElementById("newPassword").focus();
+  }
+}
+
+async function sendPasswordReset() {
+  if (!supabaseClient) {
+    showMessage(authMessage, "Password recovery is unavailable until the connection is ready.", true);
+    return;
+  }
+
+  const emailInput = document.getElementById("email");
+  const email = emailInput.value.trim().toLowerCase();
+  if (!email) {
+    showMessage(authMessage, "Enter your email address first, then select Forgot password.", true);
+    emailInput.focus();
+    return;
+  }
+  if (!emailInput.checkValidity()) {
+    emailInput.reportValidity();
+    return;
+  }
+
+  const button = document.getElementById("forgotPasswordButton");
+  button.disabled = true;
+  showMessage(authMessage, "Sending password reset instructions...");
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname
+    });
+    if (error) throw error;
+    showMessage(
+      authMessage,
+      "If an account uses this email, password reset instructions will arrive shortly. Check your inbox and spam folder."
+    );
+  } catch (error) {
+    showMessage(
+      authMessage,
+      error.message || "Could not send password reset instructions. Please try again.",
+      true
+    );
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function saveRecoveredPassword(event) {
+  event.preventDefault();
+  const password = document.getElementById("newPassword").value;
+  const confirmation = document.getElementById("confirmNewPassword").value;
+  const button = document.getElementById("saveNewPasswordButton");
+  const message = document.getElementById("passwordRecoveryMessage");
+
+  if (password.length < 6) {
+    showMessage(message, "Your new password must contain at least 6 characters.", true);
+    return;
+  }
+  if (password !== confirmation) {
+    showMessage(message, "The two passwords do not match.", true);
+    document.getElementById("confirmNewPassword").focus();
+    return;
+  }
+
+  button.disabled = true;
+  showMessage(message, "Updating your password...");
+  try {
+    const { data, error } = await supabaseClient.auth.updateUser({ password });
+    if (error) throw error;
+    document.getElementById("passwordRecoveryForm").reset();
+    showMessage(message, "Password updated successfully. Opening your account...");
+    if (data.user) await checkUser(data.user);
+    else {
+      setPasswordRecoveryMode(false);
+      setAuthMode("login");
+      showMessage(authMessage, "Password updated. You can now sign in with your new password.");
+    }
+  } catch (error) {
+    showMessage(message, error.message || "Could not update your password. Request a new reset link and try again.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function leavePasswordRecovery() {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    showMessage(document.getElementById("passwordRecoveryMessage"), error.message, true);
+    return;
+  }
+  setPasswordRecoveryMode(false);
+  setAuthMode("login");
+  showMessage(authMessage, "Enter your email and password to sign in.");
+}
+
 function setAuthMode(mode) {
   authMode = mode;
 
@@ -202,6 +306,7 @@ function setAuthMode(mode) {
 
   document.getElementById("password").autocomplete =
     isRegister ? "new-password" : "current-password";
+  document.getElementById("forgotPasswordButton").hidden = isRegister;
 
   document.getElementById("submitButton").textContent =
     isRegister ? "Create account" : "Sign in";
@@ -1040,6 +1145,10 @@ function startApp() {
   });
 
   supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      setPasswordRecoveryMode(true);
+      return;
+    }
     if (event === "SIGNED_OUT") {
       currentUser = null;
       currentProfile = null;
@@ -1058,6 +1167,12 @@ document.getElementById("registerTab").addEventListener("click", () => {
 });
 
 authForm.addEventListener("submit", handleAuthSubmit);
+document.getElementById("forgotPasswordButton").addEventListener("click", sendPasswordReset);
+document.getElementById("passwordRecoveryForm").addEventListener("submit", saveRecoveredPassword);
+document.getElementById("backToSignInButton").addEventListener("click", leavePasswordRecovery);
+document.querySelectorAll("[data-toggle-password]").forEach(button => {
+  button.addEventListener("click", () => window.SteveAuthUI.togglePasswordVisibility(button));
+});
 document.getElementById("resendConfirmationButton").addEventListener("click", resendConfirmationEmail);
 document.getElementById("email").addEventListener("input", () => {
   const typedEmail = document.getElementById("email").value.trim().toLowerCase();
