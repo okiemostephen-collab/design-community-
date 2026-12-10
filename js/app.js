@@ -549,6 +549,7 @@ async function loadProjects() {
     const tag=document.createElement("span");tag.className="project-tag";tag.textContent=project.owner_id===currentUser.id?"Owner":memberIds.has(project.id)?"Joined":"Open to join";
     top.append(title,tag);
     const desc=document.createElement("p");desc.textContent=project.description||"A new collaborative project.";
+    card.dataset.searchText=(project.title+" "+(project.description||"")+" "+tag.textContent).toLowerCase();
     const actions=document.createElement("div");actions.className="project-card-actions";
     if(memberIds.has(project.id)||project.owner_id===currentUser.id){
       actions.append(makeProjectButton("Open workspace","primary-button",()=>openProject(project)));
@@ -562,6 +563,21 @@ async function loadProjects() {
     }
     card.append(top,desc,actions);list.append(card);
   }
+  filterProjectCards();
+}
+function filterProjectCards(){
+  const input=document.getElementById("projectSearch");
+  const host=document.getElementById("projectList");
+  const count=document.getElementById("projectSearchCount");
+  if(!host||!input)return;
+  const term=input.value.trim().toLowerCase();
+  let visible=0;
+  host.querySelectorAll(".project-card").forEach(card=>{
+    const match=!term||(card.dataset.searchText||"").includes(term);
+    card.hidden=!match;
+    if(match)visible++;
+  });
+  if(count)count.textContent=term?(visible+" matching project"+(visible===1?"":"s")):"Browse all projects";
 }
 async function openProject(project){
   activeProjectId=project.id;activeProject=project;
@@ -603,9 +619,11 @@ async function loadProjectWorkspace(){
     const count=document.createElement("span");count.className="task-count";count.textContent=tasks.filter(t=>t.status===status).length;heading.append(count);group.append(heading);
     tasks.filter(t=>t.status===status).forEach(task=>{
       const card=document.createElement("article");card.className="task-card";
+      const assigned=activeProjectMembers.find(m=>m.user_id===task.assignee_id);
+      card.dataset.taskSearch=(task.title+" "+(task.description||"")+" "+(assigned?.profiles?.full_name||"Unassigned")).toLowerCase();
+      card.dataset.taskStatus=status;
       const title=document.createElement("strong");title.textContent=task.title;
       const desc=document.createElement("p");desc.textContent=task.description||"No additional details";
-      const assigned=activeProjectMembers.find(m=>m.user_id===task.assignee_id);
       const meta=document.createElement("small");meta.textContent=(assigned?.profiles?.full_name||"Unassigned")+(task.due_date?" · Due "+task.due_date:"");
       const controls=document.createElement("div");controls.className="task-card-actions";
       const statusSelect=document.createElement("select");statusSelect.setAttribute("aria-label","Task progress");
@@ -621,6 +639,7 @@ async function loadProjectWorkspace(){
     });
     taskList.append(group);
   });
+  filterWorkspaceTasks();
   const mileList=document.getElementById("workspaceMilestones");mileList.innerHTML="";
   milestones.forEach(m=>{
     const row=document.createElement("article");row.className="milestone-card";
@@ -652,6 +671,33 @@ async function loadProjectWorkspace(){
   }
   showMessage(msg,"Workspace updated.");
   await loadProjectExtras();
+}
+function filterWorkspaceTasks(){
+  const search=document.getElementById("taskBoardSearch");
+  const status=document.getElementById("taskStatusFilter");
+  const term=(search?.value||"").trim().toLowerCase();
+  const selected=status?.value||"all";
+  document.querySelectorAll("#workspaceTasks .task-card").forEach(card=>{
+    const textMatch=!term||(card.dataset.taskSearch||"").includes(term);
+    const statusMatch=selected==="all"||card.dataset.taskStatus===selected;
+    card.hidden=!(textMatch&&statusMatch);
+  });
+  document.querySelectorAll("#workspaceTasks .task-column").forEach(column=>{
+    const visible=[...column.querySelectorAll(".task-card")].filter(card=>!card.hidden).length;
+    column.hidden=visible===0;
+  });
+}
+function applyTaskTemplate(template){
+  const templates={
+    research:{title:"Research the topic",description:"Gather reliable information, note key findings and share useful sources with the team."},
+    draft:{title:"Create the first draft",description:"Prepare an initial version, focus on the main ideas and share it for team feedback."},
+    review:{title:"Review and improve",description:"Check the current work, identify improvements and leave clear feedback for the team."}
+  };
+  const selected=templates[template];
+  if(!selected)return;
+  document.getElementById("taskTitle").value=selected.title;
+  document.getElementById("taskDescription").value=selected.description;
+  document.getElementById("taskTitle").focus();
 }
 async function createProjectTask(event){
   event.preventDefault();const title=document.getElementById("taskTitle").value.trim();
@@ -1223,6 +1269,16 @@ document.getElementById("pendingSignOut").addEventListener("click", signOut);
 document.getElementById("signOutButton").addEventListener("click", signOut);
 
 document.querySelectorAll("[data-workspace-tab]").forEach(button => button.addEventListener("click", () => setWorkspaceTab(button.dataset.workspaceTab)));
+document.getElementById("projectSearch")?.addEventListener("input",filterProjectCards);
+document.getElementById("taskBoardSearch")?.addEventListener("input",filterWorkspaceTasks);
+document.getElementById("taskStatusFilter")?.addEventListener("change",filterWorkspaceTasks);
+document.querySelectorAll("[data-task-template]").forEach(button=>button.addEventListener("click",()=>applyTaskTemplate(button.dataset.taskTemplate)));
+document.querySelectorAll("[data-workspace-quick]").forEach(button=>button.addEventListener("click",()=>{
+  const action=button.dataset.workspaceQuick;
+  if(action==="task"){setWorkspaceTab("tasks");document.getElementById("taskTitle")?.focus();}
+  if(action==="team"){setWorkspaceTab("team");}
+  if(action==="update"){setWorkspaceTab("shared");document.getElementById("projectCommentInput")?.focus();}
+}));
 document.querySelectorAll("[data-project-action]").forEach(button => button.addEventListener("click", () => {
   const action=button.dataset.projectAction;
   const target=action==="create"?"projectForm":action==="my-work"?"myWorkList":"projectList";

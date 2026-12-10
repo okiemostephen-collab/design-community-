@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080F2B">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <meta name="description" content="Steve Connect — a creative community for designers, clients and collaborators.">\n  <link rel="manifest" href="./manifest.json">
   <title>Steve Connect | Create. Connect. Collaborate.</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%233b238e%27/%3E%3Ctext x=%2750%27 y=%2768%27 text-anchor=%27middle%27 font-family=%27Arial,sans-serif%27 font-size=%2748%27 font-weight=%27800%27 fill=%27white%27%3ESC%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/styles.css?v=steve-connect-guided-projects-20261210-1">
+  <link rel="stylesheet" href="css/styles.css?v=steve-connect-guided-projects-20261210-2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js" defer></script>
   <script src="js/typed/auth-ui.js" defer></script>
-  <script src="js/app.js?v=steve-connect-guided-projects-20261210-1" defer></script>
+  <script src="js/app.js?v=steve-connect-guided-projects-20261210-2" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -184,6 +187,7 @@
         <div class="project-personal-area"><div><p class="eyebrow">YOUR PERSONAL WORKSPACE</p><h3>My Work</h3><p id="myWorkStats" class="muted">Your assigned tasks and deadlines across projects.</p></div><div id="myWorkList" class="my-work-grid"></div></div><div class="project-notifications-panel"><h3>Project notifications</h3><div id="projectNotifications"></div></div>
         <div id="projectBrowse">
           <div class="project-intro-strip"><strong>Every approved member can create a project.</strong><span>Start with a clear goal, then invite your team to work towards it.</span></div>
+          <div class="project-discovery-tools"><label class="sr-only" for="projectSearch">Search projects</label><span aria-hidden="true">⌕</span><input id="projectSearch" type="search" placeholder="Find a project by name or goal…" autocomplete="off"><small id="projectSearchCount">Browse all projects</small></div>
           <form id="projectForm" class="inline-form">
             <label for="projectTitle">Project name</label><input id="projectTitle" maxlength="100" required placeholder="e.g. Steve Connect brand refresh">
             <label for="projectDescription">Goal and project brief</label><textarea id="projectDescription" rows="3" maxlength="1000" placeholder="What should this team achieve?"></textarea>
@@ -198,15 +202,25 @@
             <button type="button" class="workspace-tab active" data-workspace-tab="overview" aria-current="page">Overview</button>
             <button type="button" class="workspace-tab" data-workspace-tab="tasks">Tasks</button>
             <button type="button" class="workspace-tab" data-workspace-tab="team">Team</button>
-            <button type="button" class="workspace-tab" data-workspace-tab="shared">Shared space</button>
+            <button type="button" class="workspace-tab" data-workspace-tab="shared">Updates &amp; files</button>
           </nav>
           <div class="workspace-hero" data-workspace-panel="overview"><div><p class="eyebrow">PROJECT WORKSPACE</p><h2 id="workspaceTitle">Project</h2><p id="workspaceDescription" class="muted"></p></div><div class="workspace-progress"><strong id="workspaceProgress">0%</strong><span>Tasks complete</span><div class="progress-track"><i id="workspaceProgressBar"></i></div><small id="workspaceTaskStats">0 tasks completed</small></div></div>
           <p id="workspaceMessage" class="message" role="status"></p>
           <div class="workspace-summary" data-workspace-panel="overview"><span id="workspaceMemberCount">0 members</span><span>Progress updates as tasks are completed</span></div>
+          <section class="workspace-quick-start" data-workspace-panel="overview" aria-label="Recommended next actions">
+            <div><p class="eyebrow">A SIMPLE WAY TO START</p><h3>What would you like to do next?</h3><p class="muted">Choose one action. You can always come back here.</p></div>
+            <div class="workspace-quick-actions">
+              <button type="button" data-workspace-quick="task"><span>＋</span><strong>Create a task</strong><small>Turn an idea into a clear action</small></button>
+              <button type="button" data-workspace-quick="team"><span>♧</span><strong>Meet the team</strong><small>See who is building with you</small></button>
+              <button type="button" data-workspace-quick="update"><span>↗</span><strong>Share an update</strong><small>Keep everyone in the loop</small></button>
+            </div>
+          </section>
           <div class="workspace-forms" data-workspace-panel="tasks">
-            <form id="taskForm" class="workspace-form"><h3>＋ Add a task</h3><label for="taskTitle">Task title</label><input id="taskTitle" required maxlength="140" placeholder="What needs to be done?"><label for="taskDescription">Details</label><textarea id="taskDescription" rows="2" maxlength="1200" placeholder="Describe the expected result"></textarea><label for="taskAssignee">Assign to project member</label><select id="taskAssignee"><option value="">Unassigned</option></select><label for="taskMilestone">Milestone</label><select id="taskMilestone"><option value="">No milestone</option></select><label for="taskDueDate">Due date</label><input id="taskDueDate" type="date"><button class="primary-button" type="submit">Create task</button></form>
+            <form id="taskForm" class="workspace-form"><h3>＋ Add a task</h3>
+              <div class="task-template-area"><span class="task-template-label">Need an idea? Start with a template:</span><div class="task-template-list"><button type="button" data-task-template="research">Research</button><button type="button" data-task-template="draft">Create a first draft</button><button type="button" data-task-template="review">Review and improve</button></div></div><label for="taskTitle">Task title</label><input id="taskTitle" required maxlength="140" placeholder="What needs to be done?"><label for="taskDescription">Details</label><textarea id="taskDescription" rows="2" maxlength="1200" placeholder="Describe the expected result"></textarea><label for="taskAssignee">Assign to project member</label><select id="taskAssignee"><option value="">Unassigned</option></select><label for="taskMilestone">Milestone</label><select id="taskMilestone"><option value="">No milestone</option></select><label for="taskDueDate">Due date</label><input id="taskDueDate" type="date"><button class="primary-button" type="submit">Create task</button></form>
             <form id="milestoneForm" class="workspace-form"><h3>◆ Add milestone</h3><label for="milestoneTitle">Milestone</label><input id="milestoneTitle" required maxlength="140" placeholder="e.g. First design review"><label for="milestoneDescription">What does success look like?</label><textarea id="milestoneDescription" rows="2" maxlength="1200"></textarea><label for="milestoneDueDate">Target date</label><input id="milestoneDueDate" type="date"><button class="secondary-button" type="submit">Add milestone</button></form>
           </div>
+          <div class="task-board-tools" data-workspace-panel="tasks"><label class="sr-only" for="taskBoardSearch">Search tasks</label><input id="taskBoardSearch" type="search" placeholder="Search tasks by title or assignee…"><label class="sr-only" for="taskStatusFilter">Filter tasks by status</label><select id="taskStatusFilter"><option value="all">All tasks</option><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Completed</option></select></div>
           <h3 class="workspace-section-title" data-workspace-panel="tasks">Your task board <span class="workspace-heading-hint">Move each task forward as you work.</span></h3><div id="workspaceTasks" class="task-board" data-workspace-panel="tasks"></div>
           <h3 class="workspace-section-title" data-workspace-panel="overview">Milestones <span class="workspace-heading-hint">The important checkpoints along the way.</span></h3><div id="workspaceMilestones" class="milestone-list" data-workspace-panel="overview"></div>
           <section class="workspace-team-panel" data-workspace-panel="team"><div><p class="eyebrow">PEOPLE BEHIND THE PROJECT</p><h3>Meet your team</h3><p class="muted">See who is working with you and what role they have.</p></div><div id="workspaceTeamList" class="workspace-team-list"><p class="muted">Loading your team…</p></div></section>
