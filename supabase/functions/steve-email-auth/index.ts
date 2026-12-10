@@ -1,4 +1,8 @@
-import { readEmailAuthRequest, readRateLimitAttempt } from "../_shared/contracts.ts";
+import {
+  isEmailAuthAction,
+  readEmailAuthRequest,
+  readRateLimitAttempt,
+} from "../_shared/contracts.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 
