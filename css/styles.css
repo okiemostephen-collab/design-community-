@@ -1134,3 +1134,76 @@ input:focus,textarea:focus,select:focus{border-color:#9b8bec!important;box-shado
 .project-guide-action{margin-top:12px;padding:9px 13px;border:0;border-radius:10px;background:linear-gradient(110deg,#1687f8,#7656e8);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
 .project-guide-note{margin:10px 0 0;color:#8490a5;font-size:10px;line-height:1.5}
 @media(max-width:600px){.project-guide-questions{display:grid;grid-template-columns:1fr 1fr}.project-guide-questions button{min-height:42px}.project-guide-questions button:last-child{grid-column:1/-1}}
+
+
+/* STEVE CONNECT — REFINED PREMIUM PALETTE
+   One primary accent (cobalt), neutral surfaces, teal reserved for success.
+   This final layer intentionally replaces the earlier mixed blue/violet/coral styling. */
+:root{
+  --background:#f6f8fc;
+  --surface:#ffffff;
+  --panel:#ffffff;
+  --navy:#14213d;
+  --text:#263449;
+  --muted:#66758b;
+  --blue:#3157d5;
+  --border:#e3e8f0;
+  --success:#128477;
+  --violet:#3157d5;
+  --coral:#3157d5;
+  --radius:16px;
+  --soft-blue:#edf2ff;
+  --soft-violet:#edf2ff;
+  --soft-teal:#e9f6f3;
+}
+body{background:var(--background)!important;color:var(--text)}
+h1,h2,h3,h4,.section-heading h2,.project-personal-area h3{color:var(--navy)}
+.eyebrow{color:#3157d5}
+.topbar{background:#fff!important;color:var(--navy);border-bottom:1px solid var(--border);box-shadow:0 2px 12px rgba(20,33,61,.045)}
+.brand{color:var(--navy)}.brand span{color:#3157d5}
+.panel,.workspace-form,.project-card,.task-card,.milestone-card,.my-task-card{background:#fff;border:1px solid var(--border);box-shadow:0 5px 18px rgba(20,33,61,.035)}
+.primary-button,.project-guide-action{background:#3157d5!important;border:1px solid #3157d5!important;color:#fff!important;box-shadow:0 5px 13px rgba(49,87,213,.16)}
+.primary-button:hover,.project-guide-action:hover{background:#2446bb!important;filter:none;box-shadow:0 7px 17px rgba(49,87,213,.2)}
+.secondary-button{background:#fff!important;color:#3157d5!important;border:1px solid #cbd5e7!important;box-shadow:none}
+.secondary-button:hover{background:#edf2ff!important;border-color:#aebfe8!important}
+.nav-button.active{background:#edf2ff!important;color:#2446bb!important}
+.nav-button.active .nav-mark{stroke:#3157d5}
+.project-guided-panel{background:#f0f4ff!important;border:1px solid #dce5fb!important;color:var(--text);box-shadow:0 8px 22px rgba(20,33,61,.045)}
+.project-guided-heading h3{color:var(--navy)}
+.project-guided-heading p:not(.eyebrow){color:#5e6d82}
+.project-guided-heading .eyebrow{color:#3157d5}
+.project-guided-spark{background:#e3ebff!important;border:1px solid #d4e0ff!important;color:#3157d5}
+.project-guided-step{background:#fff!important;border:1px solid var(--border)!important;box-shadow:0 3px 10px rgba(20,33,61,.025)}
+.project-guided-step strong{color:var(--navy)}
+.project-guided-step p{color:#66758b}
+.project-step-number,.workspace-team-avatar{background:#3157d5!important}
+.project-step-link{color:#3157d5!important}
+.workspace-tabs{background:#f0f3f8!important;border:1px solid #e0e6ef!important}
+.workspace-tab{color:#66758b}
+.workspace-tab.active{background:#fff!important;border:1px solid #d6e0f5!important;color:#2446bb!important;box-shadow:0 2px 7px rgba(20,33,61,.06)!important}
+.workspace-quick-start{background:#fff!important;border:1px solid var(--border)!important}
+.workspace-quick-start h3,.workspace-quick-actions strong{color:var(--navy)}
+.workspace-quick-actions button{background:#fff!important;border:1px solid var(--border)!important}
+.workspace-quick-actions button:hover{border-color:#b9c9f2!important;box-shadow:0 7px 16px rgba(20,33,61,.06)!important}
+.workspace-quick-actions button>span{background:#edf2ff!important;color:#3157d5!important}
+.project-discovery-tools{background:#fff;border-color:var(--border)}
+.project-discovery-tools>span{color:#3157d5}
+.task-template-area{background:#f5f7fb!important;border-color:var(--border)!important}
+.task-template-list button{border-color:#d6e0f5!important;color:#3157d5!important}
+.task-template-list button:hover{background:#edf2ff!important}
+.workspace-team-panel{background:#f5f7fb!important;border-color:var(--border)!important}
+.workspace-team-card{background:#fff!important;border-color:var(--border)!important}
+input:focus,textarea:focus,select:focus{border-color:#7893e8!important;box-shadow:0 0 0 3px rgba(49,87,213,.11)!important}
+.sc-community-motto,.project-script-line{color:#3157d5!important}
+.project-guide-card{background:#f0f4ff!important;border-color:#dce5fb!important;box-shadow:0 7px 18px rgba(20,33,61,.035)!important}
+.project-guide-icon{background:#e3ebff!important;color:#3157d5!important}
+.project-guide-questions button{border-color:#dce3ef!important;color:#34445c!important}
+.project-guide-questions button:hover,.project-guide-questions button:focus-visible{border-color:#b9c9f2!important;background:#edf2ff!important;color:#2446bb!important}
+.project-guide-answer{background:#fff!important;border-color:#e1e7f0!important}
+.project-guide-answer strong{color:var(--navy)}
+.project-guide-note{color:#758398!important}
+.project-notification.unread{border-left-color:#3157d5!important}
+.badge-success,.status-success{background:#e9f6f3!important;color:#116b61!important}
+a{color:#3157d5}
+::selection{background:#dce6ff;color:#14213d}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
