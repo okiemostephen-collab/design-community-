@@ -52,12 +52,42 @@
           <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
 
           <label for="password">Password</label>
-          <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <div class="password-field">
+            <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+            <button class="password-toggle" type="button" data-toggle-password="password" aria-label="Show password" aria-pressed="false">
+              <svg class="eye-visible" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-hidden" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>
+            </button>
+          </div>
+          <button id="forgotPasswordButton" class="text-link" type="button">Forgot password?</button>
 
           <button id="submitButton" class="primary-button" type="submit">Sign in</button>
           <p id="authMessage" class="message" role="status"></p>
           <button id="resendConfirmationButton" class="secondary-button" type="button" hidden>Resend confirmation email</button>
           <p id="resendCooldownMessage" class="muted" role="status" hidden></p>
+        </form>
+        <form id="passwordRecoveryForm" class="password-recovery-form" hidden>
+          <h2>Reset your password</h2>
+          <p class="muted">Choose a new password for your Steve Connect account.</p>
+          <label for="newPassword">New password</label>
+          <div class="password-field">
+            <input id="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Enter a new password" required>
+            <button class="password-toggle" type="button" data-toggle-password="newPassword" aria-label="Show password" aria-pressed="false">
+              <svg class="eye-visible" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-hidden" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>
+            </button>
+          </div>
+          <label for="confirmNewPassword">Confirm new password</label>
+          <div class="password-field">
+            <input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Enter the new password again" required>
+            <button class="password-toggle" type="button" data-toggle-password="confirmNewPassword" aria-label="Show password" aria-pressed="false">
+              <svg class="eye-visible" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-hidden" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>
+            </button>
+          </div>
+          <button id="saveNewPasswordButton" class="primary-button" type="submit">Save new password</button>
+          <p id="passwordRecoveryMessage" class="message" role="status" aria-live="polite"></p>
+          <button id="backToSignInButton" class="text-link" type="button">Back to sign in</button>
         </form>
       </div>
     </section>
