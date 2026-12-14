@@ -1913,3 +1913,22 @@ body.dashboard-active .nav-button{color:#b9c7e5;border:1px solid transparent;bor
 body.dashboard-active .nav-button:hover{color:#fff;background:rgba(8,123,255,.12);border-color:rgba(8,123,255,.22)}
 body.dashboard-active .nav-button.active{color:#fff;background:linear-gradient(115deg,#087bff,#7138dc);border-color:transparent;box-shadow:0 7px 20px rgba(8,123,255,.2)}
 body.dashboard-active .nav-button .nav-mark{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* Task submission and review workflow */
+.sc-task-submission{margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid rgba(148,163,184,.2)}
+.sc-task-submission-form{display:grid;gap:.65rem;max-width:760px}
+.sc-task-submission-form textarea,.sc-task-submission-form input,.sc-task-submission-card textarea{width:100%;border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:.85rem;background:rgba(9,16,38,.55);color:inherit;font:inherit}
+.sc-task-submission-form textarea{resize:vertical}
+.sc-task-submission-history{margin-top:1.5rem}
+.sc-task-submission-history h4{margin-bottom:.8rem}
+.sc-task-submission-card{display:grid;gap:.7rem;padding:1rem;margin:.75rem 0;border:1px solid rgba(148,163,184,.2);border-radius:16px;background:rgba(12,22,50,.45)}
+.sc-task-submission-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.sc-submission-status{font-size:.78rem;font-weight:700;border-radius:999px;padding:.35rem .65rem;background:rgba(148,163,184,.15)}
+.sc-submission-status.approved{color:#4ade80;background:rgba(34,197,94,.12)}
+.sc-submission-status.changes_requested{color:#fbbf24;background:rgba(245,158,11,.12)}
+.sc-submission-status.submitted{color:#7dd3fc;background:rgba(14,165,233,.12)}
+.sc-task-submission-card p{margin:.2rem 0;white-space:pre-wrap}
+.sc-task-submission-card a{color:#7dd3fc;width:max-content}
+.sc-review-feedback{padding:.75rem;border-left:3px solid #8b5cf6;background:rgba(139,92,246,.1);border-radius:8px}
+.sc-submission-review-actions{display:flex;gap:.65rem;flex-wrap:wrap}
+@media(max-width:640px){.sc-task-submission-top{align-items:flex-start;flex-direction:column}.sc-submission-review-actions>*{flex:1}}
