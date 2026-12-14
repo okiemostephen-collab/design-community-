@@ -1,0 +1,128 @@
+/* STEVE CONNECT — RESPONSIVE LAYOUT LAYER
+   Preserves the current visual identity and page structure.
+   Loaded after the base and premium stylesheets. */
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-width: 320px; overflow-x: hidden; }
+img, svg, video, canvas { max-width: 100%; }
+button, input, textarea, select { max-width: 100%; }
+.container { width: min(1100px, calc(100% - 48px)); }
+#dashboardSection, .view, .panel, .sc-home-view { min-width: 0; }
+.view, .panel { overflow-wrap: anywhere; }
+.view > *, .panel > *, .sc-home-view > * { min-width: 0; }
+.topbar { gap: 16px; flex-wrap: wrap; }
+.topbar-status-group { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px 14px; }
+.brand { flex: 0 0 auto; }
+.main-nav { min-width:0; max-width:100%; }
+.nav-scroll { display:flex; gap:8px; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
+.nav-button { flex:0 0 auto; min-height:44px; }
+.view img { max-width:100%; height:auto; }
+.view input, .view textarea, .view select { min-width:0; }
+.view button { touch-action:manipulation; }
+.sc-page-heading, .section-heading, .welcome-row { min-width:0; }
+.sc-page-heading, .section-heading { gap:16px; }
+.sc-page-heading > div, .section-heading > div, .welcome-row > div { min-width:0; }
+.sc-home-view, #communityView, #projectsView, #messagesView, #aiView, #profileView, #adminView { min-width:0; }
+.sc-community-visual-grid, .sc-journey-grid, .project-guided-steps,
+.project-grid, .my-work-grid, .admin-stats, .admin-member-list,
+.sc-profile-layout, .sc-profile-fields, .steve-ai-workspace {
+  min-width:0;
+}
+.sc-community-visual-card, .project-card, .task-card, .my-task-card,
+.admin-stat, .admin-member-card, .sc-profile-editor, .sc-profile-preview,
+.steve-ai-intro-card, .steve-ai-chat-card { min-width:0; }
+.message-layout, .sc-message-shell { min-width:0; }
+.sc-message-rail, .sc-chat-stage, .chat-messages { min-width:0; }
+.chat-compose { display:flex; align-items:flex-end; gap:10px; }
+.chat-compose textarea { flex:1 1 auto; min-width:0; }
+.chat-compose button { flex:0 0 auto; }
+.steve-ai-compose { min-width:0; }
+.steve-ai-compose textarea { min-width:0; max-width:100%; }
+.project-card-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.project-card-actions > * { min-width:0; }
+#profileView .sc-profile-fields > *, #profileView .sc-profile-layout > *,
+#adminView .admin-stats > *, #adminView .admin-member-list > * { min-width:0; }
+#projectsView .project-card, #projectsView .task-card,
+#projectsView .my-task-card, #projectsView .workspace-form,
+#projectsView .workspace-team-card { max-width:100%; }
+#messagesView .person-row, #messagesView .chat-bubble { min-width:0; overflow-wrap:anywhere; }
+#messagesView .chat-messages { overflow-y:auto; overscroll-behavior:contain; }
+#messagesView .sc-message-rail { overflow:hidden; }
+#messagesView .sc-people-list { min-width:0; max-width:100%; }
+
+/* Tablets and compact laptops */
+@media (max-width: 1024px) {
+  .container { width: min(100% - 36px, 960px); margin:30px auto; }
+  .auth-layout { grid-template-columns:minmax(0,1fr) minmax(300px,390px); gap:28px; }
+  .sc-community-visual-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sc-community-visual-card:first-child { grid-column:1/-1; }
+  .steve-ai-workspace { grid-template-columns:minmax(240px,.8fr) minmax(0,1.4fr); }
+  .sc-profile-layout { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+}
+
+/* Phones, portrait tablets and narrow windows */
+@media (max-width: 760px) {
+  .container { width:calc(100% - 28px); margin:20px auto; min-height:0; }
+  .topbar { padding:12px 18px; align-items:flex-start; }
+  .topbar-status-group { width:100%; justify-content:flex-start; }
+  .auth-layout { grid-template-columns:minmax(0,1fr); gap:18px; }
+  .intro { padding:12px 0; }
+  .intro h1 { font-size:clamp(1.9rem,7vw,2.8rem); line-height:1.12; }
+  .auth-panel { width:100%; max-width:none; }
+  .welcome-row { align-items:flex-start; flex-wrap:wrap; }
+  .welcome-row > button { width:auto; }
+  .main-nav { position:sticky; top:0; z-index:20; padding:7px 0; }
+  .nav-scroll { padding:4px 2px 8px; }
+  .nav-button { padding:9px 12px; font-size:13px; }
+  .view, .panel { padding:clamp(16px,4vw,24px); border-radius:18px; }
+  .sc-page-heading, .section-heading { align-items:flex-start; }
+  .sc-heading-orbit, .sc-inbox-mark { flex:0 0 auto; }
+  .sc-community-visual-grid, .sc-journey-grid,
+  .project-guided-steps, .project-grid, .my-work-grid,
+  .admin-stats, .sc-profile-layout, .sc-profile-fields,
+  .steve-ai-workspace { grid-template-columns:minmax(0,1fr)!important; }
+  .sc-community-visual-card:first-child { grid-column:auto; }
+  .sc-community-visual-card, .sc-community-visual-card img { min-height:190px; }
+  .message-layout, .sc-message-shell { display:flex!important; flex-direction:column; gap:14px; }
+  .sc-message-rail { width:100%; max-height:none; }
+  .sc-chat-stage { width:100%; min-height:360px; }
+  #messagesView .sc-chat-active { min-height:360px; }
+  #messagesView .chat-messages { min-height:210px; max-height:52vh; }
+  #messagesView .sc-chat-topbar { flex-wrap:wrap; gap:8px; }
+  #messagesView .sc-chat-secure { margin-left:auto; font-size:10px; }
+  .chat-compose { flex-wrap:wrap; }
+  .chat-compose textarea { flex-basis:100%; width:100%; }
+  .chat-compose button { width:100%; min-height:44px; }
+  .steve-ai-prompts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .steve-ai-compose { display:flex; flex-wrap:wrap; gap:8px; }
+  .steve-ai-compose textarea { flex:1 1 100%; width:100%; }
+  .steve-ai-compose button { width:100%; min-height:44px; }
+  #profileView .sc-profile-person { flex-wrap:wrap; }
+  #profileView .sc-profile-completion { width:100%; }
+  #adminView .admin-member-card { flex-wrap:wrap; }
+  .project-card-actions button, .my-task-card button,
+  .workspace-quick-actions button { min-height:44px; }
+}
+
+/* Small phones */
+@media (max-width: 420px) {
+  .container { width:calc(100% - 20px); margin:12px auto; }
+  .topbar { padding:10px 12px; }
+  .brand-wordmark { font-size:14px; }
+  .status { font-size:11px; }
+  .view, .panel { padding:14px; border-radius:15px; }
+  .intro-tags { display:flex; flex-wrap:wrap; gap:7px; }
+  .tabs { display:flex; width:100%; }
+  .tabs .tab { flex:1 1 50%; min-width:0; }
+  .steve-ai-prompts { grid-template-columns:minmax(0,1fr); }
+  .sc-page-heading h2, .section-heading h2 { font-size:clamp(1.45rem,7vw,2rem); }
+  #messagesView .sc-chat-stage { min-height:330px; }
+  #messagesView .sc-chat-secure { width:100%; margin-left:0; }
+  .project-card-actions { flex-direction:column; }
+  .project-card-actions button { width:100%; }
+}
+
+/* Respect device accessibility preferences */
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+}
