@@ -1906,3 +1906,10 @@ body.dashboard-active #projectsView .project-card{background:linear-gradient(145
 body.dashboard-active #projectsView .project-card strong,body.dashboard-active #projectsView .project-card h3{color:#fff!important}
 @media(max-width:850px){body.dashboard-active #messagesView .sc-message-shell, .sc-profile-layout{grid-template-columns:1fr}.sc-profile-hero{grid-template-columns:1fr}.sc-chat-stage{min-height:520px}}
 @media(max-width:600px){body.dashboard-active #messagesView .sc-message-shell{grid-template-columns:1fr;min-height:0}.sc-message-rail{padding:15px}.sc-chat-stage{padding:13px;min-height:480px}.sc-profile-person,.sc-profile-completion,.sc-profile-editor,.sc-profile-preview{padding:16px}.sc-profile-fields{grid-template-columns:1fr}.sc-profile-account{grid-template-columns:1fr 1fr}.sc-page-heading{align-items:flex-start}.sc-heading-orbit{width:55px;height:55px;border-radius:18px;font-size:12px}.sc-task-focus-controls{align-items:stretch;flex-direction:column}.sc-task-focus-controls>*{width:100%}}
+
+/* Dashboard navigation follows the same dark workspace visual language */
+body.dashboard-active .main-nav{background:rgba(8,15,43,.94);border-bottom:1px solid rgba(166,190,255,.12)}
+body.dashboard-active .nav-button{color:#b9c7e5;border:1px solid transparent;border-radius:12px}
+body.dashboard-active .nav-button:hover{color:#fff;background:rgba(8,123,255,.12);border-color:rgba(8,123,255,.22)}
+body.dashboard-active .nav-button.active{color:#fff;background:linear-gradient(115deg,#087bff,#7138dc);border-color:transparent;box-shadow:0 7px 20px rgba(8,123,255,.2)}
+body.dashboard-active .nav-button .nav-mark{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
