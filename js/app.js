@@ -737,6 +737,74 @@ function renderTaskFocus(task){
   document.getElementById("taskFocusAssignee").textContent="Assigned to "+(member?.profiles?.full_name||"Unassigned");
   document.getElementById("taskFocusStatus").value=task.status||"todo";
   showMessage(document.getElementById("taskFocusMessage"),"");
+  const canSubmit=task.assignee_id===currentUser?.id;
+  document.getElementById("taskSubmissionForm").hidden=!canSubmit;
+  loadTaskSubmissions(task.id);
+}
+async function loadTaskSubmissions(taskId){
+  const host=document.getElementById("taskSubmissionHistory");
+  if(!host)return;
+  host.innerHTML="<p class='muted'>Loading submissions…</p>";
+  const {data,error}=await supabaseClient.from("project_task_submissions")
+    .select("id,task_id,submitted_by,submission_text,attachment_url,status,review_feedback,reviewed_by,reviewed_at,created_at,profiles:submitted_by(full_name)")
+    .eq("task_id",taskId).order("created_at",{ascending:false}).limit(30);
+  host.replaceChildren();
+  if(error){host.textContent="Could not load submissions: "+error.message;return;}
+  if(!data?.length){host.innerHTML="<p class='muted'>No submissions yet. Your work and review history will appear here.</p>";return;}
+  const isReviewer=activeProject?.owner_id===currentUser?.id||activeTaskFocus?.created_by===currentUser?.id||currentProfile?.role==="admin";
+  data.forEach(item=>{
+    const card=document.createElement("article");card.className="sc-task-submission-card";
+    const top=document.createElement("div");top.className="sc-task-submission-top";
+    const author=document.createElement("strong");author.textContent=item.profiles?.full_name||"Project member";
+    const status=document.createElement("span");status.className="sc-submission-status "+item.status;status.textContent=({submitted:"Awaiting review",changes_requested:"Changes requested",approved:"Approved"})[item.status]||item.status;
+    top.append(author,status);
+    const body=document.createElement("p");body.textContent=item.submission_text;
+    const time=document.createElement("small");time.textContent=new Date(item.created_at).toLocaleString();
+    card.append(top,body);
+    if(item.attachment_url){const link=document.createElement("a");link.href=item.attachment_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open deliverable ↗";card.append(link);}
+    if(item.review_feedback){const feedback=document.createElement("p");feedback.className="sc-review-feedback";feedback.textContent="Reviewer feedback: "+item.review_feedback;card.append(feedback);}
+    card.append(time);
+    if(isReviewer&&item.status==="submitted"){
+      const feedback=document.createElement("textarea");feedback.id="submission-feedback-"+item.id;feedback.rows=2;feedback.maxLength=2000;feedback.placeholder="Feedback for the member (optional for approval; explain requested changes).";
+      const actions=document.createElement("div");actions.className="sc-submission-review-actions";
+      actions.append(makeProjectButton("Approve work","primary-button",()=>reviewTaskSubmission(item.id,"approved")),makeProjectButton("Request changes","secondary-button",()=>reviewTaskSubmission(item.id,"changes_requested")));
+      card.append(feedback,actions);
+    }
+    host.append(card);
+  });
+}
+async function submitTaskWork(event){
+  event.preventDefault();
+  if(!activeTaskFocus||activeTaskFocus.assignee_id!==currentUser?.id)return;
+  const text=document.getElementById("taskSubmissionText").value.trim();
+  const url=document.getElementById("taskSubmissionUrl").value.trim();
+  const button=document.getElementById("submitTaskWorkButton"),message=document.getElementById("taskSubmissionMessage");
+  if(!text){showMessage(message,"Add a short summary before submitting.",true);return;}
+  if(url&&!/^https:\/\//i.test(url)){showMessage(message,"Deliverable links must begin with https://.",true);return;}
+  button.disabled=true;showMessage(message,"Submitting your work…");
+  const {error}=await supabaseClient.from("project_task_submissions").insert({task_id:activeTaskFocus.id,submitted_by:currentUser.id,submission_text:text,attachment_url:url||null});
+  button.disabled=false;
+  if(error){showMessage(message,"Submission failed: "+error.message,true);return;}
+  document.getElementById("taskSubmissionForm").reset();
+  showMessage(message,"Your work has been submitted for review.");
+  await loadTaskSubmissions(activeTaskFocus.id);
+}
+async function reviewTaskSubmission(submissionId,status){
+  if(!activeTaskFocus)return;
+  const feedback=document.getElementById("submission-feedback-"+submissionId)?.value.trim()||"";
+  if(status==="changes_requested"&&!feedback){showMessage(document.getElementById("taskSubmissionMessage"),"Add feedback explaining what needs to change.",true);return;}
+  const {error}=await supabaseClient.from("project_task_submissions").update({
+    status,review_feedback:feedback,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()
+  }).eq("id",submissionId);
+  if(error){showMessage(document.getElementById("taskSubmissionMessage"),"Review could not be saved: "+error.message,true);return;}
+  if(status==="approved"){
+    await supabaseClient.from("project_tasks").update({status:"done"}).eq("id",activeTaskFocus.id);
+    activeTaskFocus.status="done";
+    document.getElementById("taskFocusStatus").value="done";
+    await loadProjectWorkspace();
+  }
+  showMessage(document.getElementById("taskSubmissionMessage"),status==="approved"?"Work approved. The task is now marked complete.":"Revision requested. Feedback has been sent to the assignee.");
+  await loadTaskSubmissions(activeTaskFocus.id);
 }
 async function saveTaskFocusStatus(){
   if(!activeTaskFocus)return;
@@ -1498,6 +1566,7 @@ document.getElementById("profileEditForm").addEventListener("submit",saveProfile
 ["profileHeadline","profileBio","profileLocation","profileWebsite","profileSkills"].forEach(id=>document.getElementById(id).addEventListener("input",updateProfilePreview));
 document.getElementById("closeTaskFocus").addEventListener("click",()=>{document.getElementById("workspaceTaskFocus").hidden=true;activeTaskFocus=null;});
 document.getElementById("saveTaskFocusStatus").addEventListener("click",saveTaskFocusStatus);
+document.getElementById("taskSubmissionForm").addEventListener("submit",submitTaskWork);
 document.getElementById("memberSearch").addEventListener("input", event => {
  const term=event.target.value.trim().toLowerCase();
  renderPeople(peopleCache.filter(p=>(p.full_name||"").toLowerCase().includes(term)));
