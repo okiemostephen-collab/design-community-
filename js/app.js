@@ -603,7 +603,7 @@ async function loadHomeDashboard() {
 }
 
 function switchView(viewName, options = {}) {
-  const allowedViews = ["home", "community", "projects", "messages", "profile", "admin"];
+  const allowedViews = ["home", "community", "projects", "messages", "profile", "ai", "admin"];
   if (!allowedViews.includes(viewName)) viewName = "community";
   if (viewName === "admin" && (!currentProfile || currentProfile.role !== "admin")) {
     viewName = "home";
