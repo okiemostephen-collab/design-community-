@@ -16,6 +16,7 @@
   <script src="js/steve-python-api.js" defer></script>
   <script src="js/typed/auth-ui.js" defer></script>
   <script src="js/app.js?v=steve-connect-dashboard-v2-20261214-1" defer></script>
+  <script src="js/steve-ai.js?v=1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -119,6 +120,7 @@
           <button class="nav-button active" data-view="home" type="button" aria-current="page"><span class="nav-glyph">⌂</span><span>Home</span></button><button class="nav-button" data-view="community" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="13" r="6"/><circle cx="10" cy="20" r="5"/><circle cx="34" cy="20" r="5"/><path d="M12 39c1-8 6-12 10-12s9 4 10 12M2 39c1-6 4-9 8-9M34 30c4 0 7 3 8 9"/></svg><span>Community</span></button>
           <button class="nav-button" data-view="projects" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="13" width="27" height="27" rx="4"/><path d="M11 7h25a4 4 0 0 1 4 4v25"/></svg><span>Projects</span></button>
           <button class="nav-button" data-view="messages" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4a18 18 0 1 0 18 18"/><path d="M22 12a10 10 0 1 0 10 10"/><path d="M22 20h.01"/></svg><span>Messages</span></button>
+          <button class="nav-button" data-view="ai" type="button"><span class="nav-glyph">✦</span><span>AI Assistant</span></button>
           <button class="nav-button" data-view="profile" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="13" r="8"/><path d="M6 40c1-9 7-14 16-14s15 5 16 14"/></svg><span>Profile</span></button>
           <button id="adminNav" class="nav-button" data-view="admin" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3 38 9v12c0 10-6 16-16 20C12 37 6 31 6 21V9z"/><path d="M14 22h16M14 29h12"/><circle cx="14" cy="22" r="2"/></svg><span>Admin</span></button>
         </div>
@@ -149,10 +151,10 @@
           </section>
           <aside class="sc-ai-card">
             <div class="sc-ai-art" aria-hidden="true"><span class="ai-orbit"></span><span class="ai-core">SC<span>✦</span></span><i class="ai-spark spark-a">✧</i><i class="ai-spark spark-b">✦</i></div>
-            <span class="sc-pill sc-pill-light">COMING IN THE AI PHASE</span>
+            <span class="sc-pill sc-pill-light">STEVE AI · DEMO MODE</span>
             <h2>Meet Steve AI</h2>
-            <p>Your future creative companion for project ideas, smart search, planning and recommendations.</p>
-            <button class="sc-ai-button" type="button" disabled aria-disabled="true">Steve AI is being prepared</button>
+            <p>Your creative companion for project ideas, task planning, writing support and practical guidance.</p>
+            <button class="sc-ai-button" type="button" data-go-view="ai">Chat with Steve AI →</button>
           </aside>
           <section class="sc-activity-card panel">
             <div class="sc-home-section-heading"><div><p class="eyebrow">STAY IN THE LOOP</p><h2>Community updates</h2></div><button class="sc-text-action" type="button" data-go-view="community">Open community →</button></div>
@@ -338,6 +340,14 @@
         </div>
         <p id="adminMessage" class="message" role="status"></p>
         <div id="adminMemberList" class="admin-member-list"></div>
+      </section>
+
+      <section id="aiView" class="view panel steve-ai-page" hidden>
+        <div class="sc-page-heading"><div><p class="eyebrow">YOUR CREATIVE COPILOT</p><h2>Steve AI Assistant</h2><p class="muted">Plan projects, organize tasks, draft content and work through technical questions.</p></div><span class="sc-heading-orbit">AI</span></div>
+        <div class="steve-ai-workspace">
+          <aside class="steve-ai-intro-card"><div class="steve-ai-avatar" aria-hidden="true">SC<span>✦</span></div><span class="steve-ai-mode" id="steveAiMode">GUIDED DEMO MODE</span><h3>Let's move your work forward.</h3><p>Ask Steve to help you structure an idea, plan a project or understand a technical problem.</p><div class="steve-ai-prompts"><button type="button" data-ai-prompt="Help me create a project plan with milestones.">Plan a project</button><button type="button" data-ai-prompt="Break my next project into clear tasks.">Organize tasks</button><button type="button" data-ai-prompt="Help me draft a professional project update.">Draft an update</button><button type="button" data-ai-prompt="Help me debug a website issue.">Solve a coding issue</button></div></aside>
+          <section class="steve-ai-chat-card" aria-label="Chat with Steve AI"><div class="steve-ai-chat-heading"><div><strong>Steve AI</strong><span><i></i><span id="steveAiConnectionLabel">Guided demo · ready</span></span></div><button id="steveAiClear" type="button">Clear chat</button></div><div id="steveAiMessages" class="steve-ai-messages" aria-live="polite"><div class="steve-ai-message assistant"><strong>Steve AI</strong><p>Hello! I'm ready to help you plan, organize and improve your work. Choose a suggestion or type your question below.</p></div></div><form id="steveAiForm" class="steve-ai-compose"><textarea id="steveAiInput" rows="2" maxlength="4000" placeholder="Message Steve AI…" required></textarea><button id="steveAiSend" type="submit">Send ↑</button></form><p class="steve-ai-disclaimer">Demo mode uses guided sample responses, not live AI reasoning. Review suggestions before applying them.</p></section>
+        </div>
       </section>
 
       <section id="profileView" class="view panel sc-profile-page" hidden>
