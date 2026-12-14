@@ -7,6 +7,7 @@ on:
     branches:
       - main
       - feature/steve-connect-auth-recovery-clean
+      - feature/workspace-messaging-profile-v2
 
 jobs:
   frontend-and-edge-types:
