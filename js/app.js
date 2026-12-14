@@ -409,7 +409,9 @@ function showDashboard(user, profile) {
   loadMemberNotifications();
   restoreNotificationActivation();
   subscribeToMemberNotifications();
-  switchView("home");
+  const requestedView = window.location.hash.replace("#","");
+  const initialView = ["home","community","projects","messages","profile","admin"].includes(requestedView) ? requestedView : "home";
+  switchView(initialView);
   loadProjects();
 }
 
@@ -601,7 +603,22 @@ function switchView(viewName, options = {}) {
   if (viewName === "home") loadHomeDashboard();
   if (viewName === "admin") loadAdminMembers();
   if (viewName === "community") { loadAnnouncements(); loadMemberNotifications(); }
-  if (viewName === "projects") { loadProjects(); loadMyWork(); loadProjectNotifications(); }
+  if (viewName === "projects") {
+    loadMyWork();
+    loadProjectNotifications();
+    const route = new URLSearchParams(window.location.search);
+    const routeProjectId = route.get("project");
+    const routeTaskId = route.get("task");
+    loadProjects().then(async () => {
+      if (!routeProjectId || !currentUser) return;
+      const { data, error } = await supabaseClient.from("projects").select("id,title,description,owner_id").eq("id",routeProjectId).maybeSingle();
+      if (error || !data) {
+        showMessage(document.getElementById("projectMessage"),"That project link is unavailable or your account does not have access.",true);
+        return;
+      }
+      await openProject(data,routeTaskId);
+    });
+  }
   if (viewName === "messages") { loadPeople(); loadConversations(); }
   else if (messageChannel) {
     supabaseClient.removeChannel(messageChannel);
