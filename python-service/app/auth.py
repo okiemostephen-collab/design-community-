@@ -24,7 +24,7 @@ async def require_member(
         async with httpx.AsyncClient(timeout=10) as client:
             response = await client.get(
                 settings.supabase_url.rstrip("/") + "/auth/v1/user",
-                headers={"apikey": settings.supabase_anon_key, "Authorization": "Bearer " + credentials.credentials},
+                headers={"apikey": settings.supabase_publishable_key, "Authorization": "Bearer " + credentials.credentials},
             )
     except httpx.HTTPError as exc:
         raise HTTPException(status_code=503, detail="Could not verify your Steve Connect session.") from exc
