@@ -542,7 +542,7 @@ function switchView(viewName, options = {}) {
   const allowedViews = ["home", "community", "projects", "messages", "profile", "admin"];
   if (!allowedViews.includes(viewName)) viewName = "community";
   if (viewName === "admin" && (!currentProfile || currentProfile.role !== "admin")) {
-    viewName = "community";
+    viewName = "home";
   }
   document.querySelectorAll(".view").forEach((view) => {
     view.hidden = view.id !== viewName + "View";
