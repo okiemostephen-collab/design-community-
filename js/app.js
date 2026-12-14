@@ -602,12 +602,13 @@ function switchView(viewName, options = {}) {
   if (viewName === "admin") loadAdminMembers();
   if (viewName === "community") { loadAnnouncements(); loadMemberNotifications(); }
   if (viewName === "projects") { loadProjects(); loadMyWork(); loadProjectNotifications(); }
-  if (viewName === "messages") { loadPeople(); loadConversations(); }\n  if (viewName === "profile") loadProfileDetails();
+  if (viewName === "messages") { loadPeople(); loadConversations(); }
   else if (messageChannel) {
     supabaseClient.removeChannel(messageChannel);
     messageChannel = null;
     activeChatUser = null;
   }
+  if (viewName === "profile") loadProfileDetails();
   const activeButton = document.querySelector('.nav-button[data-view="' + viewName + '"]');
   if (activeButton && activeButton.scrollIntoView) {
     activeButton.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
