@@ -26,6 +26,28 @@ let currentUser = null;
 let currentProfile = null;
 let authMode = "login";
 
+function updateStevePythonStatus(state, label) {
+  const node = document.getElementById("pythonServiceStatus");
+  if (!node) return;
+  node.dataset.state = state;
+  node.textContent = "Python API · " + label;
+}
+async function verifyStevePythonSession() {
+  if (!window.StevePythonAPI || !window.StevePythonAPI.isConfigured()) {
+    updateStevePythonStatus("offline", "not configured");
+    return;
+  }
+  updateStevePythonStatus("checking", "checking session");
+  try {
+    const result = await window.StevePythonAPI.verifyCurrentSession();
+    if (!result.configured || !result.data?.id) throw new Error("Python identity verification returned no user.");
+    updateStevePythonStatus("online", "connected");
+  } catch (error) {
+    updateStevePythonStatus("offline", "unavailable");
+    console.warn("Steve Connect Python session check unavailable:", error.message);
+  }
+}
+
 function showMessage(element, message, isError = false) {
   element.textContent = message;
   element.style.color = isError ? "#c0392b" : "#16845b";
@@ -427,6 +449,7 @@ async function checkUser(user) {
     }
 
     showDashboard(user, profile);
+    verifyStevePythonSession();
   } catch (error) {
     showScreen("auth");
     showMessage(authMessage, error.message, true);
@@ -1474,6 +1497,7 @@ function startApp() {
     supabaseUrl,
     supabaseKey
   );
+  window.SteveConnectSupabaseClient = supabaseClient;
 
   statusText.textContent = "Connected to Supabase";
 
