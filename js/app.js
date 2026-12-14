@@ -386,6 +386,11 @@ async function checkUser(user) {
     }
 
     showDashboard(user, profile);
+    if (window.StevePythonAPI && window.StevePythonAPI.isConfigured()) {
+      window.StevePythonAPI.verifyCurrentSession().catch((error) => {
+        console.warn("Steve Connect Python session check unavailable:", error.message);
+      });
+    }
   } catch (error) {
     showScreen("auth");
     showMessage(authMessage, error.message, true);
@@ -1313,6 +1318,7 @@ function startApp() {
     supabaseUrl,
     supabaseKey
   );
+  window.SteveConnectSupabaseClient = supabaseClient;
 
   statusText.textContent = "Connected to Supabase";
 
