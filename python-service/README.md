@@ -21,7 +21,7 @@ This folder contains the separately hosted FastAPI service for Steve Connect. It
 
 ## Browser integration contract
 
-The browser will call this service using the existing Supabase session access token in an `Authorization: Bearer` header. The Python API must never receive a password or refresh token. The browser must continue using Supabase directly for existing database features until a feature is deliberately migrated behind a tested API contract.
+The browser bridge in `js/steve-python-api.js` obtains the current access token from the existing Supabase client and sends it to `GET /v1/me` as an `Authorization: Bearer` header. The bridge is loaded without changing the dashboard UI. It remains dormant while `window.STEVE_PYTHON_API_URL` is empty. After deploying the API, set that value to its verified HTTPS base URL in `js/config.js`. The Python API must never receive a password or refresh token. The browser must continue using Supabase directly for existing database features until a feature is deliberately migrated behind a tested API contract.
 
 ## Hosting note
 
