@@ -163,6 +163,45 @@ export type Database = {
         }
         Relationships: []
       }
+      profile_details: {
+        Row: {
+          bio: string
+          headline: string
+          location: string
+          skills: string[]
+          updated_at: string
+          user_id: string
+          website: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string
+          headline?: string
+          location?: string
+          skills?: string[]
+          updated_at?: string
+          user_id: string
+          website?: string
+        }
+        Update: {
+          bio?: string
+          headline?: string
+          location?: string
+          skills?: string[]
+          updated_at?: string
+          user_id?: string
+          website?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_details_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           approval_status: string
