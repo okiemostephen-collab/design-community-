@@ -1313,6 +1313,7 @@ function startApp() {
     supabaseUrl,
     supabaseKey
   );
+  window.SteveConnectSupabaseClient = supabaseClient;
 
   statusText.textContent = "Connected to Supabase";
 
