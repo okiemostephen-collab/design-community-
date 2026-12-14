@@ -5,18 +5,19 @@
   "use strict";
 
   function getApiBaseUrl() {
-    return String(window.STEVE_PYTHON_API_URL || "").trim().replace(/\\/$/, "");
+    return String(window.STEVE_PYTHON_API_URL || "").trim().replace(/\/$/, "");
   }
 
   async function request(path, options = {}) {
     const baseUrl = getApiBaseUrl();
     if (!baseUrl) return { configured: false };
 
-    if (!window.supabaseClient || !window.supabaseClient.auth) {
+    const client = window.SteveConnectSupabaseClient;
+    if (!client || !client.auth) {
       throw new Error("Steve Connect authentication is not ready.");
     }
 
-    const { data, error } = await window.supabaseClient.auth.getSession();
+    const { data, error } = await client.auth.getSession();
     if (error) throw error;
     const accessToken = data && data.session && data.session.access_token;
     if (!accessToken) throw new Error("Please sign in to Steve Connect again.");
