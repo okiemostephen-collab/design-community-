@@ -45,6 +45,16 @@
     }
   }
   function mount() {
+    const nav = document.querySelector(".nav-scroll");
+    if (nav && !document.getElementById("openSteveAiNav")) {
+      const navButton = document.createElement("button");
+      navButton.id = "openSteveAiNav";
+      navButton.className = "nav-button";
+      navButton.type = "button";
+      navButton.innerHTML = '<span aria-hidden="true">✦</span><span>AI Assistant</span>';
+      navButton.addEventListener("click", openPanel);
+      nav.appendChild(navButton);
+    }
     const card = document.querySelector(".sc-ai-card");
     if (card) {
       const button = card.querySelector(".sc-ai-button");
