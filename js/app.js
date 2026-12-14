@@ -370,7 +370,7 @@ function showDashboard(user, profile) {
   loadMemberNotifications();
   restoreNotificationActivation();
   subscribeToMemberNotifications();
-  switchView("community");
+  switchView("home");
   loadProjects();
 }
 
