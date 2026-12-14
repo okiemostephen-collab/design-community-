@@ -3,7 +3,7 @@
   "use strict";
   const history = [];
   const $ = (id) => document.getElementById(id);
-  const demoMode = () => String(window.STEVE_AI_MODE || "mock").toLowerCase() !== "live";
+  const demoMode = () => String(window.STEVE_AI_MODE || "mock").toLowerCase() === "mock";
   const escapeText = (value) => String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   function addMessage(role, text) {
     const host=$("steveAiMessages"); if(!host) return;
@@ -93,8 +93,8 @@
       try{sessionStorage.removeItem("steve-ai-demo-history");}catch(_){}
     });
     const mode=$("steveAiMode"), label=$("steveAiConnectionLabel");
-    if(mode) mode.textContent=demoMode()?"GUIDED DEMO MODE":"LIVE AI MODE";
-    if(label) label.textContent=demoMode()?"Guided demo · ready":"Waiting for Python API";
+    if(mode) mode.textContent=demoMode()?"GUIDED DEMO MODE":(window.STEVE_PYTHON_API_URL?"PYTHON-POWERED MODE":"PYTHON MODE · NOT CONNECTED");
+    if(label) label.textContent=demoMode()?"Guided demo · ready":(window.STEVE_PYTHON_API_URL?"Python API · ready to check":"Python API · deployment pending");
     restoreHistory();
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
