@@ -1,0 +1,18 @@
+/* Steve AI dark-neon assistant — additive layer, preserving the existing dashboard. */
+.steve-ai-panel{position:fixed;right:22px;bottom:22px;z-index:9999;width:min(410px,calc(100vw - 28px));height:min(620px,calc(100dvh - 44px));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(74,146,255,.45);border-radius:22px;background:linear-gradient(155deg,#0b1530 0%,#101b3b 58%,#17103c 100%);color:#f7f9ff;box-shadow:0 24px 80px rgba(0,0,0,.48),0 0 35px rgba(8,123,255,.16)}
+.steve-ai-panel[hidden]{display:none}
+.steve-ai-panel>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;border-bottom:1px solid rgba(160,180,255,.16);background:linear-gradient(100deg,rgba(8,123,255,.18),rgba(139,53,245,.2))}
+.steve-ai-panel>header strong,.steve-ai-panel>header small{display:block}.steve-ai-panel>header small{margin-top:3px;color:#aebce0;font-size:11px}.steve-ai-panel>header button{width:34px;height:34px;border:1px solid rgba(255,255,255,.15);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:23px}
+.steve-ai-status-dot{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#20e4b4;box-shadow:0 0 12px #20e4b4}
+.steve-ai-messages{display:flex;flex:1;flex-direction:column;gap:11px;overflow:auto;padding:18px 15px}
+.steve-ai-message{max-width:90%;padding:11px 13px;border:1px solid rgba(170,190,255,.13);border-radius:15px;background:rgba(255,255,255,.07);color:#e9efff;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.steve-ai-message.is-user{align-self:flex-end;border-color:rgba(40,164,255,.38);background:linear-gradient(120deg,rgba(8,123,255,.3),rgba(139,53,245,.3))}
+.steve-ai-message.is-assistant{align-self:flex-start}
+#steveAiForm{display:flex;align-items:flex-end;gap:8px;padding:13px;border-top:1px solid rgba(160,180,255,.15)}
+#steveAiInput{min-width:0;min-height:48px;max-height:110px;resize:vertical;border:1px solid rgba(160,180,255,.24);border-radius:13px;background:rgba(3,10,28,.68);color:#fff;font-size:13px}
+#steveAiInput::placeholder{color:#8292b9}
+#steveAiSend{flex:0 0 auto;min-height:45px;padding:0 15px;border:0;border-radius:12px;background:linear-gradient(100deg,#087bff,#8b35f5,#16d9f5);color:#fff;font-weight:800}
+#steveAiSend:disabled{opacity:.55;cursor:wait}
+.steve-ai-footnote{margin:0;padding:0 15px 12px;color:#8998bd;font-size:10px}
+#openSteveAiNav{display:inline-flex;align-items:center;gap:8px}
+@media(max-width:600px){.steve-ai-panel{right:10px;bottom:10px;width:calc(100vw - 20px);height:min(650px,calc(100dvh - 20px));border-radius:18px}}
