@@ -12,7 +12,6 @@
     const title=document.createElement("strong"); title.textContent=role==="user"?"You":"Steve AI";
     const body=document.createElement("p"); body.textContent=text;
     item.append(title,body); host.appendChild(item); host.scrollTop=host.scrollHeight;
-    try { sessionStorage.setItem("steve-ai-demo-history",JSON.stringify(history)); } catch (_) {}
   }
   function localReply(message) {
     const q=message.toLowerCase();
@@ -61,6 +60,7 @@
       addMessage("assistant",finalReply);
       history.push({role:"assistant",content:finalReply});
       while(history.length>12) history.shift();
+      try { sessionStorage.setItem("steve-ai-demo-history",JSON.stringify(history)); } catch (_) {}
       const mode=$("steveAiMode"), label=$("steveAiConnectionLabel");
       if(mode) mode.textContent=live?"LIVE AI":"GUIDED DEMO MODE";
       if(label) label.textContent=live?"Live AI connected":"Guided demo · ready";
