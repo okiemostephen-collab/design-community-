@@ -333,6 +333,45 @@ async function loadProfile(user) {
   return data;
 }
 
+let currentProfileDetails = {};
+async function loadProfileDetails(){
+  if(!currentUser||!supabaseClient)return;
+  const message=document.getElementById("profileDetailsMessage");
+  const {data,error}=await supabaseClient.from("profile_details").select("headline,bio,location,website,skills").eq("user_id",currentUser.id).maybeSingle();
+  if(error){showMessage(message,"Profile details could not load: "+error.message,true);return;}
+  currentProfileDetails=data||{};
+  document.getElementById("profileHeadline").value=currentProfileDetails.headline||"";
+  document.getElementById("profileBio").value=currentProfileDetails.bio||"";
+  document.getElementById("profileLocation").value=currentProfileDetails.location||"";
+  document.getElementById("profileWebsite").value=currentProfileDetails.website||"";
+  document.getElementById("profileSkills").value=(currentProfileDetails.skills||[]).join(", ");
+  updateProfilePreview();
+  showMessage(message,"");
+}
+function updateProfilePreview(){
+  const headline=document.getElementById("profileHeadline").value.trim();
+  const bio=document.getElementById("profileBio").value.trim();
+  const location=document.getElementById("profileLocation").value.trim();
+  const skills=document.getElementById("profileSkills").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
+  document.getElementById("profilePreviewName").textContent=currentProfile?.full_name||"Your name";
+  document.getElementById("profilePreviewHeadline").textContent=headline||"Your headline will appear here.";
+  document.getElementById("profilePreviewBio").textContent=bio||"Your introduction will appear here once you add it.";
+  document.getElementById("profilePreviewLocation").textContent=location||"Location not added";
+  const host=document.getElementById("profilePreviewSkills");host.replaceChildren();
+  (skills.length?skills:["Add your skills"]).forEach(skill=>{const tag=document.createElement("span");tag.textContent=skill;host.append(tag);});
+}
+async function saveProfileDetails(event){
+  event.preventDefault();if(!currentUser)return;
+  const button=document.getElementById("saveProfileDetailsButton"),message=document.getElementById("profileDetailsMessage");
+  const headline=document.getElementById("profileHeadline").value.trim(),bio=document.getElementById("profileBio").value.trim(),location=document.getElementById("profileLocation").value.trim(),website=document.getElementById("profileWebsite").value.trim();
+  const skills=document.getElementById("profileSkills").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
+  if(website&&!/^https:\/\//i.test(website)){showMessage(message,"Use a full secure website address beginning with https://.",true);return;}
+  button.disabled=true;showMessage(message,"Saving your profile...");
+  const {error}=await supabaseClient.from("profile_details").upsert({user_id:currentUser.id,headline,bio,location,website,skills},{onConflict:"user_id"});
+  button.disabled=false;
+  if(error){showMessage(message,"Could not save profile: "+error.message,true);return;}
+  currentProfileDetails={headline,bio,location,website,skills};updateProfilePreview();showMessage(message,"Your profile has been updated.");
+}
 function showDashboard(user, profile) {
   currentUser = user;
   currentProfile = profile;
@@ -563,7 +602,7 @@ function switchView(viewName, options = {}) {
   if (viewName === "admin") loadAdminMembers();
   if (viewName === "community") { loadAnnouncements(); loadMemberNotifications(); }
   if (viewName === "projects") { loadProjects(); loadMyWork(); loadProjectNotifications(); }
-  if (viewName === "messages") { loadPeople(); loadConversations(); }
+  if (viewName === "messages") { loadPeople(); loadConversations(); }\n  if (viewName === "profile") loadProfileDetails();
   else if (messageChannel) {
     supabaseClient.removeChannel(messageChannel);
     messageChannel = null;
@@ -650,15 +689,47 @@ function filterProjectCards(){
   });
   if(count)count.textContent=term?(visible+" matching project"+(visible===1?"":"s")):"Browse all projects";
 }
-async function openProject(project){
+let activeTaskFocus = null;
+async function openProject(project, taskId = null){
+  if(!project?.id||!currentUser)return;
   activeProjectId=project.id;activeProject=project;
-  setWorkspaceTab("overview");
+  setWorkspaceTab(taskId?"tasks":"overview");
   document.getElementById("projectWorkspace").hidden=false;
   document.getElementById("projectBrowse").hidden=true;
   document.getElementById("workspaceTitle").textContent=project.title;
   document.getElementById("workspaceDescription").textContent=project.description||"Project workspace";
+  const nextUrl=new URL(window.location.href);nextUrl.searchParams.set("project",project.id);
+  if(taskId)nextUrl.searchParams.set("task",taskId);else nextUrl.searchParams.delete("task");
+  nextUrl.hash="projects";window.history.replaceState({view:"projects",projectId:project.id,taskId}, "", nextUrl);
   await loadProjectWorkspace();
-  await loadProjectExtras();
+  if(taskId){
+    const {data,error}=await supabaseClient.from("project_tasks").select("*").eq("id",taskId).eq("project_id",project.id).maybeSingle();
+    if(error||!data){showMessage(document.getElementById("workspaceMessage"),"This task is unavailable or you do not have access to it.",true);return;}
+    renderTaskFocus(data);
+    setWorkspaceTab("tasks");
+  }
+}
+function renderTaskFocus(task){
+  activeTaskFocus=task;
+  const panel=document.getElementById("workspaceTaskFocus");panel.hidden=false;
+  document.getElementById("taskFocusTitle").textContent=task.title||"Task";
+  document.getElementById("taskFocusDescription").textContent=task.description||"No task instructions have been added yet.";
+  document.getElementById("taskFocusDue").textContent=task.due_date?"Due "+task.due_date:"No due date";
+  const member=activeProjectMembers.find(m=>m.user_id===task.assignee_id);
+  document.getElementById("taskFocusAssignee").textContent="Assigned to "+(member?.profiles?.full_name||"Unassigned");
+  document.getElementById("taskFocusStatus").value=task.status||"todo";
+  showMessage(document.getElementById("taskFocusMessage"),"");
+}
+async function saveTaskFocusStatus(){
+  if(!activeTaskFocus)return;
+  const button=document.getElementById("saveTaskFocusStatus"),status=document.getElementById("taskFocusStatus").value,msg=document.getElementById("taskFocusMessage");
+  button.disabled=true;
+  const {error}=await supabaseClient.from("project_tasks").update({status}).eq("id",activeTaskFocus.id);
+  button.disabled=false;
+  if(error){showMessage(msg,"Could not update this task: "+error.message,true);return;}
+  activeTaskFocus.status=status;showMessage(msg,"Task progress saved.");
+  await loadProjectWorkspace();
+  renderTaskFocus(activeTaskFocus);
 }
 async function loadProjectWorkspace(){
   if(!activeProjectId)return;
@@ -706,7 +777,8 @@ async function loadProjectWorkspace(){
         else await loadProjectWorkspace();
         statusSelect.disabled=false;
       });
-      controls.append(statusSelect);card.append(title,desc,meta,controls);group.append(card);
+      const openTask=makeProjectButton("View task","secondary-button",()=>{renderTaskFocus(task);setWorkspaceTab("tasks");});
+      controls.append(statusSelect,openTask);card.append(title,desc,meta,controls);group.append(card);
     });
     taskList.append(group);
   });
@@ -863,7 +935,7 @@ async function loadMyWork(){
   const status=document.createElement("select");status.setAttribute("aria-label","Update your task progress");
   [["todo","To do"],["in_progress","In progress"],["done","Completed"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;o.selected=v===task.status;status.append(o);});
   status.addEventListener("change",async()=>{status.disabled=true;const r=await supabaseClient.from("project_tasks").update({status:status.value}).eq("id",task.id);status.disabled=false;if(r.error){status.value=task.status;alert("Could not update task: "+r.error.message);return;}await loadMyWork();if(activeProjectId===task.project_id){await loadProjectWorkspace();await loadProjectExtras();}});
-  const open=makeProjectButton("Open project","secondary-button",()=>{const p=byId.get(task.project_id);if(p)openProject(p);});
+  const open=makeProjectButton("Open project","secondary-button",()=>{const p=byId.get(task.project_id);if(p)openProject(p,task.id);});
   card.append(title,project,due,status,open);host.append(card);
  });
 }
@@ -1402,8 +1474,12 @@ document.getElementById("taskForm").addEventListener("submit", createProjectTask
 document.getElementById("milestoneForm").addEventListener("submit", createProjectMilestone);
 document.getElementById("projectCommentForm").addEventListener("submit",addProjectComment);
 document.getElementById("projectFileForm").addEventListener("submit",uploadProjectFile);
-document.getElementById("backToProjects").addEventListener("click",()=>{document.getElementById("projectWorkspace").hidden=true;document.getElementById("projectBrowse").hidden=false;activeProjectId=null;activeProject=null;loadProjects();});
+document.getElementById("backToProjects").addEventListener("click",()=>{document.getElementById("projectWorkspace").hidden=true;document.getElementById("projectBrowse").hidden=false;activeProjectId=null;activeProject=null;activeTaskFocus=null;const u=new URL(window.location.href);u.searchParams.delete("project");u.searchParams.delete("task");u.hash="projects";window.history.replaceState({view:"projects"},"",u);loadProjects();});
 document.getElementById("avatarInput").addEventListener("change", uploadProfileAvatar);
+document.getElementById("profileEditForm").addEventListener("submit",saveProfileDetails);
+["profileHeadline","profileBio","profileLocation","profileWebsite","profileSkills"].forEach(id=>document.getElementById(id).addEventListener("input",updateProfilePreview));
+document.getElementById("closeTaskFocus").addEventListener("click",()=>{document.getElementById("workspaceTaskFocus").hidden=true;activeTaskFocus=null;});
+document.getElementById("saveTaskFocusStatus").addEventListener("click",saveTaskFocusStatus);
 document.getElementById("memberSearch").addEventListener("input", event => {
  const term=event.target.value.trim().toLowerCase();
  renderPeople(peopleCache.filter(p=>(p.full_name||"").toLowerCase().includes(term)));
