@@ -1418,33 +1418,80 @@ function renderPeople(people){
 }
 async function loadConversations(){
  const box=document.getElementById("conversationList");if(!box||!currentUser)return;
- const {data,error}=await supabaseClient.from("direct_messages").select("sender_id,recipient_id,content,created_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(250);
+ const {data,error}=await supabaseClient.from("direct_messages").select("sender_id,recipient_id,content,created_at,read_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(500);
  if(error){box.textContent="Could not load conversations: "+error.message;return;}
- const latest=new Map();(data||[]).forEach(m=>{const id=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;if(!latest.has(id))latest.set(id,m);});
- const ids=[...latest.keys()];box.innerHTML="";if(!ids.length){box.textContent="Your conversations will appear here.";return;}
+ const latest=new Map(),unread=new Map();
+ (data||[]).forEach(m=>{
+   const id=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;
+   if(!latest.has(id))latest.set(id,m);
+   if(m.recipient_id===currentUser.id&&!m.read_at)unread.set(id,(unread.get(id)||0)+1);
+ });
+ const totalUnread=[...unread.values()].reduce((sum,n)=>sum+n,0);
+ const inboxBadge=document.getElementById("messageUnreadCount");
+ if(inboxBadge){inboxBadge.textContent=String(totalUnread);inboxBadge.hidden=!totalUnread;}
+ const ids=[...latest.keys()];box.innerHTML="";
+ if(!ids.length){box.textContent="Your conversations will appear here.";return;}
  const {data:users,error:userErr}=await supabaseClient.from("profiles").select("id,full_name,role,avatar_url").in("id",ids);
  if(userErr){box.textContent="Could not load conversation members.";return;}
  const byId=new Map((users||[]).map(p=>[p.id,p]));
- ids.forEach(id=>{const p=byId.get(id);if(!p)return;const b=document.createElement("button");b.type="button";b.className="person-row";const img=document.createElement("img");img.className="avatar-image small-avatar";renderAvatar(img,p.avatar_url);const span=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=p.full_name||"Community member";small.textContent=latest.get(id).content.slice(0,55);span.append(strong,small);b.append(img,span);b.addEventListener("click",()=>openConversation(p));box.append(b);});
+ ids.forEach(id=>{
+   const p=byId.get(id);if(!p)return;
+   const b=document.createElement("button");b.type="button";b.className="person-row sc-conversation-row";
+   const img=document.createElement("img");img.className="avatar-image small-avatar";renderAvatar(img,p.avatar_url);
+   const span=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");
+   strong.textContent=p.full_name||"Community member";
+   const last=latest.get(id);small.textContent=(last.sender_id===currentUser.id?"You: ":"")+last.content.slice(0,55);
+   span.append(strong,small);b.append(img,span);
+   const count=unread.get(id)||0;
+   if(count){const badge=document.createElement("span");badge.className="sc-unread-badge";badge.textContent=count>99?"99+":String(count);badge.setAttribute("aria-label",count+" unread messages");b.append(badge);}
+   if(activeChatUser?.id===id)b.classList.add("active");
+   b.addEventListener("click",()=>openConversation(p));box.append(b);
+ });
+}
+async function markConversationRead(otherId){
+ if(!currentUser||!otherId)return;
+ const {error}=await supabaseClient.from("direct_messages").update({read_at:new Date().toISOString()})
+   .eq("recipient_id",currentUser.id).eq("sender_id",otherId).is("read_at",null);
+ if(error){console.warn("Could not mark messages as read:",error.message);return;}
 }
 async function openConversation(person){
  if(!currentUser||!person||person.id===currentUser.id)return;
  activeChatUser=person;document.querySelector(".message-layout")?.classList.add("chat-open");document.getElementById("chatEmpty").hidden=true;document.getElementById("chatActive").hidden=false;document.getElementById("chatName").textContent=person.full_name||"Community member";renderAvatar(document.getElementById("chatAvatar"),person.avatar_url);
  if(messageChannel){await supabaseClient.removeChannel(messageChannel);messageChannel=null;}
  await loadChatMessages();
+ await markConversationRead(person.id);
+ await loadConversations();
  const selectedId=person.id;
- messageChannel=supabaseClient.channel("dm-"+currentUser.id+"-"+selectedId).on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages"},payload=>{const m=payload.new;if(activeChatUser?.id===selectedId&&((m.sender_id===currentUser.id&&m.recipient_id===selectedId)||(m.sender_id===selectedId&&m.recipient_id===currentUser.id))){appendChatMessage(m);loadConversations();}}).subscribe();
+ messageChannel=supabaseClient.channel("dm-"+currentUser.id+"-"+selectedId)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages"},async payload=>{
+   const m=payload.new;
+   if(activeChatUser?.id===selectedId&&((m.sender_id===currentUser.id&&m.recipient_id===selectedId)||(m.sender_id===selectedId&&m.recipient_id===currentUser.id))){
+    appendChatMessage(m);
+    if(m.recipient_id===currentUser.id)await markConversationRead(selectedId);
+    await loadConversations();
+   }
+  })
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"direct_messages"},payload=>{
+   const m=payload.new;
+   if(m.sender_id===currentUser.id&&m.recipient_id===selectedId){
+     const bubble=document.querySelector('[data-message-id="'+m.id+'"]');
+     const status=bubble?.querySelector(".message-read-status");
+     if(status)status.textContent=m.read_at?"Seen":"Sent";
+   }
+  }).subscribe();
 }
 async function loadChatMessages(){
  if(!activeChatUser||!currentUser)return;const area=document.getElementById("chatMessages");area.textContent="Loading messages...";
  const other=activeChatUser.id;
- const {data,error}=await supabaseClient.from("direct_messages").select("id,sender_id,recipient_id,content,created_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+other+"),and(sender_id.eq."+other+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(500);
+ const {data,error}=await supabaseClient.from("direct_messages").select("id,sender_id,recipient_id,content,created_at,read_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+other+"),and(sender_id.eq."+other+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(500);
  if(error){area.textContent="Could not load messages: "+error.message;return;}area.innerHTML="";(data||[]).forEach(appendChatMessage);area.scrollTop=area.scrollHeight;
 }
 function appendChatMessage(m){
  const area=document.getElementById("chatMessages");if(!area||!activeChatUser||area.querySelector('[data-message-id="'+m.id+'"]'))return;
  const b=document.createElement("div");b.className="chat-bubble"+(m.sender_id===currentUser.id?" mine":"");b.dataset.messageId=m.id;
- const body=document.createElement("div"),time=document.createElement("small");body.textContent=m.content;time.textContent=new Date(m.created_at).toLocaleString();b.append(body,time);area.append(b);area.scrollTop=area.scrollHeight;
+ const body=document.createElement("div"),time=document.createElement("small");body.textContent=m.content;time.textContent=new Date(m.created_at).toLocaleString();b.append(body,time);
+ if(m.sender_id===currentUser.id){const status=document.createElement("small");status.className="message-read-status";status.textContent=m.read_at?"Seen":"Sent";b.append(status);}
+ area.append(b);area.scrollTop=area.scrollHeight;
 }
 async function sendDirectMessage(event){
  event.preventDefault();const input=document.getElementById("messageInput"),btn=document.getElementById("sendMessageButton"),content=input.value.trim();if(!content||!activeChatUser||!currentUser||btn.disabled)return;
