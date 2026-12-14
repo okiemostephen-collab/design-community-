@@ -468,8 +468,78 @@ async function signOut() {
   showScreen("auth");
 }
 
+
+async function loadHomeDashboard() {
+  if (!supabaseClient || !currentUser) return;
+  const name = currentProfile?.full_name || currentUser.email || "Member";
+  const nameNode = document.getElementById("homeWelcomeName");
+  if (nameNode) nameNode.textContent = name.split(" ")[0];
+  const metrics = [
+    ["profiles", "homeMemberCount", { approval_status: "approved" }],
+    ["projects", "homeProjectCount", null],
+    ["project_tasks", "homeTaskCount", null]
+  ];
+  await Promise.all(metrics.map(async ([table, id, filter]) => {
+    const node = document.getElementById(id);
+    if (!node) return;
+    try {
+      let query = supabaseClient.from(table).select("id", { count: "exact", head: true });
+      if (filter) Object.entries(filter).forEach(([key, value]) => { query = query.eq(key, value); });
+      const { count, error } = await query;
+      node.textContent = error ? "—" : String(count ?? 0);
+    } catch (_) { node.textContent = "—"; }
+  }));
+  const host = document.getElementById("homeFeaturedProjects");
+  if (!host) return;
+  host.replaceChildren();
+  try {
+    const { data, error } = await supabaseClient.from("projects")
+      .select("id,title,description,created_at,owner_id")
+      .order("created_at", { ascending: false }).limit(4);
+    if (error) throw error;
+    if (!data?.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "No projects have been shared yet. Start the first one.";
+      host.append(empty);
+      return;
+    }
+    const covers = [
+      "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=80",
+      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=700&q=80",
+      "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&q=80",
+      "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=700&q=80"
+    ];
+    data.forEach((project, index) => {
+      const card = document.createElement("article");
+      card.className = "sc-project-mini";
+      const cover = document.createElement("div");
+      cover.className = "sc-project-mini-image";
+      cover.style.backgroundImage = "url('" + covers[index % covers.length] + "')";
+      const body = document.createElement("div");
+      body.className = "sc-project-mini-body";
+      const title = document.createElement("h3");
+      title.textContent = project.title || "Untitled project";
+      const description = document.createElement("p");
+      description.textContent = project.description || "A new community collaboration.";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Explore projects →";
+      button.addEventListener("click", () => switchView("projects"));
+      body.append(title, description, button);
+      card.append(cover, body);
+      host.append(card);
+    });
+  } catch (_) {
+    const note = document.createElement("p");
+    note.className = "muted";
+    note.textContent = "Project highlights are temporarily unavailable. Open Projects to try again.";
+    host.append(note);
+  }
+}
+
 function switchView(viewName, options = {}) {
-  const allowedViews = ["community", "projects", "messages", "profile", "admin"];
+  const allowedViews = ["home", "community", "projects", "messages", "profile", "admin"];
   if (!allowedViews.includes(viewName)) viewName = "community";
   if (viewName === "admin" && (!currentProfile || currentProfile.role !== "admin")) {
     viewName = "community";
@@ -489,7 +559,7 @@ function switchView(viewName, options = {}) {
     window.history.replaceState({ view: viewName }, "", nextUrl);
   }
   if (viewName !== "messages") document.querySelector(".message-layout")?.classList.remove("chat-open");
-  if (viewName === "admin") loadAdminMembers();
+  if (viewName === "home") loadHomeDashboard();\n  if (viewName === "admin") loadAdminMembers();
   if (viewName === "community") { loadAnnouncements(); loadMemberNotifications(); }
   if (viewName === "projects") { loadProjects(); loadMyWork(); loadProjectNotifications(); }
   if (viewName === "messages") { loadPeople(); loadConversations(); }
