@@ -559,7 +559,8 @@ function switchView(viewName, options = {}) {
     window.history.replaceState({ view: viewName }, "", nextUrl);
   }
   if (viewName !== "messages") document.querySelector(".message-layout")?.classList.remove("chat-open");
-  if (viewName === "home") loadHomeDashboard();\n  if (viewName === "admin") loadAdminMembers();
+  if (viewName === "home") loadHomeDashboard();
+  if (viewName === "admin") loadAdminMembers();
   if (viewName === "community") { loadAnnouncements(); loadMemberNotifications(); }
   if (viewName === "projects") { loadProjects(); loadMyWork(); loadProjectNotifications(); }
   if (viewName === "messages") { loadPeople(); loadConversations(); }
