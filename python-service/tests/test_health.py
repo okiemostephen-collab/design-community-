@@ -14,3 +14,10 @@ def test_health_endpoint_returns_service_status() -> None:
         "status": "ok",
         "version": "0.1.0",
     }
+
+
+def test_identity_endpoint_rejects_requests_without_existing_supabase_session() -> None:
+    response = client.get("/v1/me")
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "A valid Steve Connect session is required."
