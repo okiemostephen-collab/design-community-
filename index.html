@@ -13,13 +13,15 @@
   <link rel="stylesheet" href="css/styles.css?v=steve-connect-dashboard-v2-20261214-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js" defer></script>
+  <script src="js/steve-python-api.js" defer></script>
   <script src="js/typed/auth-ui.js" defer></script>
   <script src="js/app.js?v=steve-connect-dashboard-v2-20261214-1" defer></script>
+  <script src="js/steve-ai.js?v=1" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#" aria-label="Steve Connect home"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 100 70"><defs><linearGradient id="scGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#087BFF"/><stop offset="1" stop-color="#8B35F5"/></linearGradient></defs><text x="2" y="58" font-family="Arial,Helvetica,sans-serif" font-size="64" font-weight="800" letter-spacing="-8" fill="url(#scGradient)">SC</text></svg></span><span class="brand-wordmark"><strong>STEVE</strong><strong>CONNECT</strong></span></a>
-    <span id="connectionStatus" class="status">Not connected</span>
+    <div class="topbar-status-group"><span id="connectionStatus" class="status">Not connected</span><span id="pythonServiceStatus" class="status status-python" data-state="checking">Python API · checking</span></div>
   </header>
 
   <main class="container">
@@ -118,6 +120,7 @@
           <button class="nav-button active" data-view="home" type="button" aria-current="page"><span class="nav-glyph">⌂</span><span>Home</span></button><button class="nav-button" data-view="community" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="13" r="6"/><circle cx="10" cy="20" r="5"/><circle cx="34" cy="20" r="5"/><path d="M12 39c1-8 6-12 10-12s9 4 10 12M2 39c1-6 4-9 8-9M34 30c4 0 7 3 8 9"/></svg><span>Community</span></button>
           <button class="nav-button" data-view="projects" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="13" width="27" height="27" rx="4"/><path d="M11 7h25a4 4 0 0 1 4 4v25"/></svg><span>Projects</span></button>
           <button class="nav-button" data-view="messages" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4a18 18 0 1 0 18 18"/><path d="M22 12a10 10 0 1 0 10 10"/><path d="M22 20h.01"/></svg><span>Messages</span></button>
+          <button class="nav-button" data-view="ai" type="button"><span class="nav-glyph">✦</span><span>AI Assistant</span></button>
           <button class="nav-button" data-view="profile" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="13" r="8"/><path d="M6 40c1-9 7-14 16-14s15 5 16 14"/></svg><span>Profile</span></button>
           <button id="adminNav" class="nav-button" data-view="admin" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3 38 9v12c0 10-6 16-16 20C12 37 6 31 6 21V9z"/><path d="M14 22h16M14 29h12"/><circle cx="14" cy="22" r="2"/></svg><span>Admin</span></button>
         </div>
@@ -148,10 +151,10 @@
           </section>
           <aside class="sc-ai-card">
             <div class="sc-ai-art" aria-hidden="true"><span class="ai-orbit"></span><span class="ai-core">SC<span>✦</span></span><i class="ai-spark spark-a">✧</i><i class="ai-spark spark-b">✦</i></div>
-            <span class="sc-pill sc-pill-light">COMING IN THE AI PHASE</span>
+            <span class="sc-pill sc-pill-light">STEVE AI · DEMO MODE</span>
             <h2>Meet Steve AI</h2>
-            <p>Your future creative companion for project ideas, smart search, planning and recommendations.</p>
-            <button class="sc-ai-button" type="button" disabled aria-disabled="true">Steve AI is being prepared</button>
+            <p>Your creative companion for project ideas, task planning, writing support and practical guidance.</p>
+            <button class="sc-ai-button" type="button" data-go-view="ai">Chat with Steve AI →</button>
           </aside>
           <section class="sc-activity-card panel">
             <div class="sc-home-section-heading"><div><p class="eyebrow">STAY IN THE LOOP</p><h2>Community updates</h2></div><button class="sc-text-action" type="button" data-go-view="community">Open community →</button></div>
@@ -248,6 +251,24 @@
           </nav>
           <div class="workspace-hero" data-workspace-panel="overview"><div><p class="eyebrow">PROJECT WORKSPACE</p><h2 id="workspaceTitle">Project</h2><p id="workspaceDescription" class="muted"></p></div><div class="workspace-progress"><strong id="workspaceProgress">0%</strong><span>Tasks complete</span><div class="progress-track"><i id="workspaceProgressBar"></i></div><small id="workspaceTaskStats">0 tasks completed</small></div></div>
           <p id="workspaceMessage" class="message" role="status"></p>
+          <section id="workspaceTaskFocus" class="sc-task-focus" hidden>
+            <div class="sc-card-heading"><div><span class="eyebrow">TASK DETAILS</span><h3 id="taskFocusTitle">Selected task</h3></div><button id="closeTaskFocus" class="secondary-button" type="button">Close</button></div>
+            <p id="taskFocusDescription" class="muted"></p><div class="sc-task-focus-meta"><span id="taskFocusDue">No due date</span><span id="taskFocusAssignee">Assigned member</span></div>
+            <div class="sc-task-focus-controls"><label for="taskFocusStatus">Update progress</label><select id="taskFocusStatus"><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Completed</option></select><button id="saveTaskFocusStatus" class="primary-button" type="button">Save progress</button></div>
+            <p id="taskFocusMessage" class="message" role="status"></p>
+            <div class="sc-task-submission">
+              <div class="sc-card-heading"><div><span class="eyebrow">DELIVERABLES</span><h4>Submit your work</h4><p class="muted">Share what you completed and add a secure link to your file if needed.</p></div></div>
+              <form id="taskSubmissionForm" class="sc-task-submission-form">
+                <label for="taskSubmissionText">Work summary</label>
+                <textarea id="taskSubmissionText" rows="4" maxlength="5000" placeholder="Describe what you completed, decisions made, and anything the reviewer should know." required></textarea>
+                <label for="taskSubmissionUrl">Deliverable link (optional)</label>
+                <input id="taskSubmissionUrl" type="url" maxlength="500" placeholder="https://...">
+                <button id="submitTaskWorkButton" class="primary-button" type="submit">Submit for review</button>
+              </form>
+              <p id="taskSubmissionMessage" class="message" role="status"></p>
+              <div class="sc-task-submission-history"><h4>Submission history</h4><div id="taskSubmissionHistory"><p class="muted">Choose a task to view submissions.</p></div></div>
+            </div>
+          </section>
           <div class="workspace-summary" data-workspace-panel="overview"><span id="workspaceMemberCount">0 members</span><span>Progress updates as tasks are completed</span></div>
           <section class="workspace-quick-start" data-workspace-panel="overview" aria-label="Recommended next actions">
             <div><p class="eyebrow">A SIMPLE WAY TO START</p><h3>What would you like to do next?</h3><p class="muted">Choose one action. You can always come back here.</p></div>
@@ -287,26 +308,23 @@
         </div>
       </section>
 
-      <section id="messagesView" class="view panel" hidden>
-        <div class="section-heading illustrated-heading"><div><p class="eyebrow">ONE-TO-ONE CONNECTIONS</p><h2>Messages</h2><p class="muted">Talk directly with any approved member. You do not need to share a project or wait for an invitation.</p></div><div class="heading-illustration"><svg viewBox="0 0 72 60" aria-hidden="true"><path d="M13 7h39a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8H32l-11 8v-8h-8a8 8 0 0 1-8-8V15a8 8 0 0 1 8-8z" fill="#e8edff"/><path d="M22 19h26M22 27h18" stroke="#6779df" stroke-width="3" stroke-linecap="round"/><circle cx="54" cy="45" r="10" fill="#dff7f1"/><path d="M49 45l4 4 7-8" fill="none" stroke="#37a987" stroke-width="2.5" stroke-linecap="round"/></svg></div></div>
-        <div class="section-tip"><strong>How to use Messages</strong><span>Search by a member’s name, select their profile to open a chat, then send your message. Your previous conversations appear below the search.</span></div>
-        <div class="message-layout">
-          <aside class="message-sidebar">
-            <label for="memberSearch">Find people</label>
-            <input id="memberSearch" type="search" placeholder="Search members by name">
-            <div id="memberSearchResults" class="people-list"></div>
-            <h3 class="conversation-title">Your conversations</h3>
-            <div id="conversationList" class="people-list"></div>
+      <section id="messagesView" class="view panel sc-messages-page" hidden>
+        <div class="sc-page-heading"><div><p class="eyebrow">YOUR CREATIVE NETWORK</p><h2>Messages</h2><p class="muted">Keep conversations, collaborators and project discussions connected.</p></div><span class="sc-heading-orbit">CHAT</span></div>
+        <div class="message-layout sc-message-shell">
+          <aside class="sc-message-rail">
+            <div class="sc-message-rail-heading"><div><span class="eyebrow">INBOX</span><h3>Your conversations <span id="messageUnreadCount" class="sc-unread-total" hidden></span></h3></div><span class="sc-inbox-mark">✦</span></div>
+            <label for="memberSearch">Find a member</label><div class="sc-search-wrap"><span>⌕</span><input id="memberSearch" type="search" placeholder="Search approved members"></div>
+            <div id="memberSearchResults" class="people-list sc-people-list"></div>
+            <div class="sc-conversation-heading"><span>RECENT CHATS</span><span>DIRECT</span></div>
+            <div id="conversationList" class="people-list sc-people-list sc-conversation-list"></div>
           </aside>
-          <section class="chat-panel" aria-label="Conversation">
-            <div id="chatEmpty" class="chat-empty">Choose a member to start a conversation.</div>
-            <div id="chatActive" hidden>
-              <div class="chat-header"><button id="backToConversations" class="chat-back-button" type="button" aria-label="Back to conversations">← <span>Chats</span></button><img id="chatAvatar" class="avatar-image small-avatar" alt=""><div class="chat-person-heading"><strong id="chatName">Member</strong><p class="muted">Direct conversation</p></div></div>
+          <section class="sc-chat-stage" aria-label="Conversation">
+            <div id="chatEmpty" class="sc-chat-empty"><div class="sc-chat-empty-icon"><span>✦</span></div><h3>Your next good conversation starts here.</h3><p>Choose someone from your inbox to exchange ideas, share updates and collaborate.</p><div class="sc-chat-empty-tags"><span>Connect</span><span>Discuss</span><span>Create</span></div></div>
+            <div id="chatActive" class="sc-chat-active" hidden>
+              <div class="sc-chat-topbar"><button id="backToConversations" class="chat-back-button" type="button" aria-label="Back to conversations">← <span>Inbox</span></button><img id="chatAvatar" class="avatar-image small-avatar" alt=""><div class="chat-person-heading"><strong id="chatName">Member</strong><p class="muted">Steve Connect member</p></div><span class="sc-chat-secure">● CONNECTED</span></div>
               <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
-              <form id="messageForm" class="chat-compose">
-                <textarea id="messageInput" rows="2" maxlength="4000" placeholder="Write a message..." required></textarea>
-                <button id="sendMessageButton" class="primary-button" type="submit">Send</button>
-              </form>
+              <form id="messageForm" class="chat-compose"><textarea id="messageInput" rows="2" maxlength="4000" placeholder="Write a message..." required></textarea><button id="sendMessageButton" class="primary-button" type="submit"><span>Send message</span> ↗</button></form>
+              <p class="sc-chat-note">Keep it constructive. Share project files in the relevant project workspace.</p>
             </div>
           </section>
         </div>
@@ -324,21 +342,36 @@
         <div id="adminMemberList" class="admin-member-list"></div>
       </section>
 
-      <section id="profileView" class="view panel" hidden>
-        <div class="section-heading illustrated-heading"><div><p class="eyebrow">YOUR MEMBER IDENTITY</p><h2>Your profile</h2><p class="muted">Keep your details current so other members can recognise you and know who they are connecting with.</p></div><div class="heading-illustration"><svg viewBox="0 0 72 60" aria-hidden="true"><circle cx="35" cy="20" r="12" fill="#aebaff"/><path d="M13 54c2-14 12-21 22-21s20 7 22 21" fill="#e5eaff" stroke="#7e8ee6" stroke-width="2"/><circle cx="56" cy="14" r="8" fill="#dff7f1"/><path d="M52 14l3 3 5-6" fill="none" stroke="#37a987" stroke-width="2" stroke-linecap="round"/></svg></div></div>
-        <div class="profile-photo-area">
-          <img id="profileAvatar" class="avatar-image profile-avatar" alt="Your profile picture">
-          <div><strong>Profile picture</strong><p class="muted">Add a photo so people can recognise you.</p>
-            <label class="upload-button" for="avatarInput">Upload / change picture</label>
-            <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-            <p id="avatarMessage" class="message" role="status"></p>
-          </div>
+      <section id="aiView" class="view panel steve-ai-page" hidden>
+        <div class="sc-page-heading"><div><p class="eyebrow">YOUR CREATIVE COPILOT</p><h2>Steve AI Assistant</h2><p class="muted">Plan projects, organize tasks, draft content and work through technical questions.</p></div><span class="sc-heading-orbit">AI</span></div>
+        <div class="steve-ai-workspace">
+          <aside class="steve-ai-intro-card"><div class="steve-ai-avatar" aria-hidden="true">SC<span>✦</span></div><span class="steve-ai-mode" id="steveAiMode">GUIDED DEMO MODE</span><h3>Let's move your work forward.</h3><p>Ask Steve to help you structure an idea, plan a project or understand a technical problem.</p><div class="steve-ai-prompts"><button type="button" data-ai-prompt="Help me create a project plan with milestones.">Plan a project</button><button type="button" data-ai-prompt="Break my next project into clear tasks.">Organize tasks</button><button type="button" data-ai-prompt="Help me draft a professional project update.">Draft an update</button><button type="button" data-ai-prompt="Help me debug a website issue.">Solve a coding issue</button></div></aside>
+          <section class="steve-ai-chat-card" aria-label="Chat with Steve AI"><div class="steve-ai-chat-heading"><div><strong>Steve AI</strong><span><i></i><span id="steveAiConnectionLabel">Guided demo · ready</span></span></div><button id="steveAiClear" type="button">Clear chat</button></div><div id="steveAiMessages" class="steve-ai-messages" aria-live="polite"><div class="steve-ai-message assistant"><strong>Steve AI</strong><p>Hello! I'm ready to help you plan, organize and improve your work. Choose a suggestion or type your question below.</p></div></div><form id="steveAiForm" class="steve-ai-compose"><textarea id="steveAiInput" rows="2" maxlength="4000" placeholder="Message Steve AI…" required></textarea><button id="steveAiSend" type="submit">Send ↑</button></form><p class="steve-ai-disclaimer">Demo mode uses guided sample responses, not live AI reasoning. Review suggestions before applying them.</p></section>
         </div>
-        <div class="profile-details-grid">
-          <div class="profile-detail"><span>Full name</span><strong id="profileName">—</strong></div>
-          <div class="profile-detail"><span>Email address</span><strong id="profileEmail">—</strong></div>
-          <div class="profile-detail"><span>Account role</span><strong id="profileRole">—</strong></div>
-          <div class="profile-detail"><span>Membership status</span><strong id="profileApproval">—</strong></div>
+      </section>
+
+      <section id="profileView" class="view panel sc-profile-page" hidden>
+        <div class="sc-page-heading"><div><p class="eyebrow">YOUR MEMBER IDENTITY</p><h2>Your profile</h2><p class="muted">A clear introduction helps people understand what you do and how to collaborate with you.</p></div><span class="sc-heading-orbit" aria-hidden="true">SC</span></div>
+        <div class="sc-profile-hero">
+          <div class="sc-profile-person">
+            <img id="profileAvatar" class="avatar-image profile-avatar" alt="Your profile picture">
+            <div><span class="sc-online-dot"></span><strong id="profileName">Your name</strong><p id="profileRole" class="muted">Member</p><label class="sc-upload-link" for="avatarInput">Change profile photo</label><input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><p id="avatarMessage" class="message" role="status"></p></div>
+          </div>
+          <div class="sc-profile-completion"><span>PROFILE DETAILS</span><strong>Make your profile useful</strong><p>Add a short introduction, your skills and a way for collaborators to learn about your work.</p><div class="sc-profile-tags"><span>Identity</span><span>About</span><span>Expertise</span></div></div>
+        </div>
+        <div class="sc-profile-layout">
+          <form id="profileEditForm" class="sc-profile-editor">
+            <div class="sc-card-heading"><div><span class="eyebrow">ABOUT YOU</span><h3>Professional profile</h3></div><span class="sc-card-icon">✦</span></div>
+            <label for="profileHeadline">Headline</label><input id="profileHeadline" maxlength="100" placeholder="e.g. UI designer · Front-end developer">
+            <label for="profileBio">About me</label><textarea id="profileBio" rows="5" maxlength="600" placeholder="Introduce yourself, what you enjoy creating and the kind of projects you want to work on."></textarea>
+            <div class="sc-profile-fields"><div><label for="profileLocation">Location</label><input id="profileLocation" maxlength="80" placeholder="City or region"></div><div><label for="profileWebsite">Website or portfolio</label><input id="profileWebsite" type="url" maxlength="240" placeholder="https://"></div></div>
+            <label for="profileSkills">Skills and interests</label><input id="profileSkills" maxlength="240" placeholder="Design, Python, branding, research">
+            <p class="sc-field-hint">Separate skills with commas. Only share information you're comfortable showing to other approved members.</p>
+            <div class="sc-profile-account"><span>ACCOUNT EMAIL</span><strong id="profileEmail">—</strong><span>MEMBERSHIP</span><strong id="profileApproval">—</strong></div>
+            <button class="primary-button" type="submit" id="saveProfileDetailsButton">Save profile changes</button>
+            <p id="profileDetailsMessage" class="message" role="status"></p>
+          </form>
+          <aside class="sc-profile-preview"><span class="eyebrow">PROFILE PREVIEW</span><h3 id="profilePreviewName">Your name</h3><p id="profilePreviewHeadline" class="sc-preview-headline">Your headline will appear here.</p><p id="profilePreviewBio" class="muted">Your introduction will appear here once you add it.</p><div id="profilePreviewSkills" class="sc-preview-skills"><span>Add your skills</span></div><div class="sc-profile-preview-foot"><span>STEVE CONNECT MEMBER</span><span id="profilePreviewLocation">Location not added</span></div></aside>
         </div>
       </section>
     </section>

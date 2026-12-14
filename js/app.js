@@ -26,6 +26,28 @@ let currentUser = null;
 let currentProfile = null;
 let authMode = "login";
 
+function updateStevePythonStatus(state, label) {
+  const node = document.getElementById("pythonServiceStatus");
+  if (!node) return;
+  node.dataset.state = state;
+  node.textContent = "Python API · " + label;
+}
+async function verifyStevePythonSession() {
+  if (!window.StevePythonAPI || !window.StevePythonAPI.isConfigured()) {
+    updateStevePythonStatus("offline", "not configured");
+    return;
+  }
+  updateStevePythonStatus("checking", "checking session");
+  try {
+    const result = await window.StevePythonAPI.verifyCurrentSession();
+    if (!result.configured || !result.data?.id) throw new Error("Python identity verification returned no user.");
+    updateStevePythonStatus("online", "connected");
+  } catch (error) {
+    updateStevePythonStatus("offline", "unavailable");
+    console.warn("Steve Connect Python session check unavailable:", error.message);
+  }
+}
+
 function showMessage(element, message, isError = false) {
   element.textContent = message;
   element.style.color = isError ? "#c0392b" : "#16845b";
@@ -333,6 +355,45 @@ async function loadProfile(user) {
   return data;
 }
 
+let currentProfileDetails = {};
+async function loadProfileDetails(){
+  if(!currentUser||!supabaseClient)return;
+  const message=document.getElementById("profileDetailsMessage");
+  const {data,error}=await supabaseClient.from("profile_details").select("headline,bio,location,website,skills").eq("user_id",currentUser.id).maybeSingle();
+  if(error){showMessage(message,"Profile details could not load: "+error.message,true);return;}
+  currentProfileDetails=data||{};
+  document.getElementById("profileHeadline").value=currentProfileDetails.headline||"";
+  document.getElementById("profileBio").value=currentProfileDetails.bio||"";
+  document.getElementById("profileLocation").value=currentProfileDetails.location||"";
+  document.getElementById("profileWebsite").value=currentProfileDetails.website||"";
+  document.getElementById("profileSkills").value=(currentProfileDetails.skills||[]).join(", ");
+  updateProfilePreview();
+  showMessage(message,"");
+}
+function updateProfilePreview(){
+  const headline=document.getElementById("profileHeadline").value.trim();
+  const bio=document.getElementById("profileBio").value.trim();
+  const location=document.getElementById("profileLocation").value.trim();
+  const skills=document.getElementById("profileSkills").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
+  document.getElementById("profilePreviewName").textContent=currentProfile?.full_name||"Your name";
+  document.getElementById("profilePreviewHeadline").textContent=headline||"Your headline will appear here.";
+  document.getElementById("profilePreviewBio").textContent=bio||"Your introduction will appear here once you add it.";
+  document.getElementById("profilePreviewLocation").textContent=location||"Location not added";
+  const host=document.getElementById("profilePreviewSkills");host.replaceChildren();
+  (skills.length?skills:["Add your skills"]).forEach(skill=>{const tag=document.createElement("span");tag.textContent=skill;host.append(tag);});
+}
+async function saveProfileDetails(event){
+  event.preventDefault();if(!currentUser)return;
+  const button=document.getElementById("saveProfileDetailsButton"),message=document.getElementById("profileDetailsMessage");
+  const headline=document.getElementById("profileHeadline").value.trim(),bio=document.getElementById("profileBio").value.trim(),location=document.getElementById("profileLocation").value.trim(),website=document.getElementById("profileWebsite").value.trim();
+  const skills=document.getElementById("profileSkills").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
+  if(website&&!/^https:\/\//i.test(website)){showMessage(message,"Use a full secure website address beginning with https://.",true);return;}
+  button.disabled=true;showMessage(message,"Saving your profile...");
+  const {error}=await supabaseClient.from("profile_details").upsert({user_id:currentUser.id,headline,bio,location,website,skills},{onConflict:"user_id"});
+  button.disabled=false;
+  if(error){showMessage(message,"Could not save profile: "+error.message,true);return;}
+  currentProfileDetails={headline,bio,location,website,skills};updateProfilePreview();showMessage(message,"Your profile has been updated.");
+}
 function showDashboard(user, profile) {
   currentUser = user;
   currentProfile = profile;
@@ -370,7 +431,9 @@ function showDashboard(user, profile) {
   loadMemberNotifications();
   restoreNotificationActivation();
   subscribeToMemberNotifications();
-  switchView("home");
+  const requestedView = window.location.hash.replace("#","");
+  const initialView = ["home","community","projects","messages","profile","admin"].includes(requestedView) ? requestedView : "home";
+  switchView(initialView);
   loadProjects();
 }
 
@@ -386,6 +449,7 @@ async function checkUser(user) {
     }
 
     showDashboard(user, profile);
+    verifyStevePythonSession();
   } catch (error) {
     showScreen("auth");
     showMessage(authMessage, error.message, true);
@@ -539,7 +603,7 @@ async function loadHomeDashboard() {
 }
 
 function switchView(viewName, options = {}) {
-  const allowedViews = ["home", "community", "projects", "messages", "profile", "admin"];
+  const allowedViews = ["home", "community", "projects", "messages", "profile", "ai", "admin"];
   if (!allowedViews.includes(viewName)) viewName = "community";
   if (viewName === "admin" && (!currentProfile || currentProfile.role !== "admin")) {
     viewName = "home";
@@ -562,13 +626,29 @@ function switchView(viewName, options = {}) {
   if (viewName === "home") loadHomeDashboard();
   if (viewName === "admin") loadAdminMembers();
   if (viewName === "community") { loadAnnouncements(); loadMemberNotifications(); }
-  if (viewName === "projects") { loadProjects(); loadMyWork(); loadProjectNotifications(); }
+  if (viewName === "projects") {
+    loadMyWork();
+    loadProjectNotifications();
+    const route = new URLSearchParams(window.location.search);
+    const routeProjectId = route.get("project");
+    const routeTaskId = route.get("task");
+    loadProjects().then(async () => {
+      if (!routeProjectId || !currentUser) return;
+      const { data, error } = await supabaseClient.from("projects").select("id,title,description,owner_id").eq("id",routeProjectId).maybeSingle();
+      if (error || !data) {
+        showMessage(document.getElementById("projectMessage"),"That project link is unavailable or your account does not have access.",true);
+        return;
+      }
+      await openProject(data,routeTaskId);
+    });
+  }
   if (viewName === "messages") { loadPeople(); loadConversations(); }
   else if (messageChannel) {
     supabaseClient.removeChannel(messageChannel);
     messageChannel = null;
     activeChatUser = null;
   }
+  if (viewName === "profile") loadProfileDetails();
   const activeButton = document.querySelector('.nav-button[data-view="' + viewName + '"]');
   if (activeButton && activeButton.scrollIntoView) {
     activeButton.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
@@ -650,15 +730,118 @@ function filterProjectCards(){
   });
   if(count)count.textContent=term?(visible+" matching project"+(visible===1?"":"s")):"Browse all projects";
 }
-async function openProject(project){
+let activeTaskFocus = null;
+async function openProject(project, taskId = null){
+  if(!project?.id||!currentUser)return;
   activeProjectId=project.id;activeProject=project;
-  setWorkspaceTab("overview");
+  setWorkspaceTab(taskId?"tasks":"overview");
   document.getElementById("projectWorkspace").hidden=false;
   document.getElementById("projectBrowse").hidden=true;
   document.getElementById("workspaceTitle").textContent=project.title;
   document.getElementById("workspaceDescription").textContent=project.description||"Project workspace";
+  const nextUrl=new URL(window.location.href);nextUrl.searchParams.set("project",project.id);
+  if(taskId)nextUrl.searchParams.set("task",taskId);else nextUrl.searchParams.delete("task");
+  nextUrl.hash="projects";window.history.replaceState({view:"projects",projectId:project.id,taskId}, "", nextUrl);
   await loadProjectWorkspace();
-  await loadProjectExtras();
+  if(taskId){
+    const {data,error}=await supabaseClient.from("project_tasks").select("*").eq("id",taskId).eq("project_id",project.id).maybeSingle();
+    if(error||!data){showMessage(document.getElementById("workspaceMessage"),"This task is unavailable or you do not have access to it.",true);return;}
+    renderTaskFocus(data);
+    setWorkspaceTab("tasks");
+  }
+}
+function renderTaskFocus(task){
+  activeTaskFocus=task;
+  const panel=document.getElementById("workspaceTaskFocus");panel.hidden=false;
+  document.getElementById("taskFocusTitle").textContent=task.title||"Task";
+  document.getElementById("taskFocusDescription").textContent=task.description||"No task instructions have been added yet.";
+  document.getElementById("taskFocusDue").textContent=task.due_date?"Due "+task.due_date:"No due date";
+  const member=activeProjectMembers.find(m=>m.user_id===task.assignee_id);
+  document.getElementById("taskFocusAssignee").textContent="Assigned to "+(member?.profiles?.full_name||"Unassigned");
+  document.getElementById("taskFocusStatus").value=task.status||"todo";
+  showMessage(document.getElementById("taskFocusMessage"),"");
+  const canSubmit=task.assignee_id===currentUser?.id;
+  document.getElementById("taskSubmissionForm").hidden=!canSubmit;
+  loadTaskSubmissions(task.id);
+}
+async function loadTaskSubmissions(taskId){
+  const host=document.getElementById("taskSubmissionHistory");
+  if(!host)return;
+  host.innerHTML="<p class='muted'>Loading submissions…</p>";
+  const {data,error}=await supabaseClient.from("project_task_submissions")
+    .select("id,task_id,submitted_by,submission_text,attachment_url,status,review_feedback,reviewed_by,reviewed_at,created_at")
+    .eq("task_id",taskId).order("created_at",{ascending:false}).limit(30);
+  host.replaceChildren();
+  if(error){host.textContent="Could not load submissions: "+error.message;return;}
+  if(!data?.length){host.innerHTML="<p class='muted'>No submissions yet. Your work and review history will appear here.</p>";return;}
+  const authorIds=[...new Set(data.map(item=>item.submitted_by))];
+  const {data:authors}=await supabaseClient.from("profiles").select("id,full_name").in("id",authorIds);
+  const authorNames=new Map((authors||[]).map(profile=>[profile.id,profile.full_name]));
+  const isReviewer=activeProject?.owner_id===currentUser?.id||activeTaskFocus?.created_by===currentUser?.id||currentProfile?.role==="admin";
+  data.forEach(item=>{
+    const card=document.createElement("article");card.className="sc-task-submission-card";
+    const top=document.createElement("div");top.className="sc-task-submission-top";
+    const author=document.createElement("strong");author.textContent=authorNames.get(item.submitted_by)||"Project member";
+    const status=document.createElement("span");status.className="sc-submission-status "+item.status;status.textContent=({submitted:"Awaiting review",changes_requested:"Changes requested",approved:"Approved"})[item.status]||item.status;
+    top.append(author,status);
+    const body=document.createElement("p");body.textContent=item.submission_text;
+    const time=document.createElement("small");time.textContent=new Date(item.created_at).toLocaleString();
+    card.append(top,body);
+    if(item.attachment_url){const link=document.createElement("a");link.href=item.attachment_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open deliverable ↗";card.append(link);}
+    if(item.review_feedback){const feedback=document.createElement("p");feedback.className="sc-review-feedback";feedback.textContent="Reviewer feedback: "+item.review_feedback;card.append(feedback);}
+    card.append(time);
+    if(isReviewer&&item.status==="submitted"){
+      const feedback=document.createElement("textarea");feedback.id="submission-feedback-"+item.id;feedback.rows=2;feedback.maxLength=2000;feedback.placeholder="Feedback for the member (optional for approval; explain requested changes).";
+      const actions=document.createElement("div");actions.className="sc-submission-review-actions";
+      actions.append(makeProjectButton("Approve work","primary-button",()=>reviewTaskSubmission(item.id,"approved")),makeProjectButton("Request changes","secondary-button",()=>reviewTaskSubmission(item.id,"changes_requested")));
+      card.append(feedback,actions);
+    }
+    host.append(card);
+  });
+}
+async function submitTaskWork(event){
+  event.preventDefault();
+  if(!activeTaskFocus||activeTaskFocus.assignee_id!==currentUser?.id)return;
+  const text=document.getElementById("taskSubmissionText").value.trim();
+  const url=document.getElementById("taskSubmissionUrl").value.trim();
+  const button=document.getElementById("submitTaskWorkButton"),message=document.getElementById("taskSubmissionMessage");
+  if(!text){showMessage(message,"Add a short summary before submitting.",true);return;}
+  if(url&&!/^https:\/\//i.test(url)){showMessage(message,"Deliverable links must begin with https://.",true);return;}
+  button.disabled=true;showMessage(message,"Submitting your work…");
+  const {error}=await supabaseClient.from("project_task_submissions").insert({task_id:activeTaskFocus.id,submitted_by:currentUser.id,submission_text:text,attachment_url:url||null});
+  button.disabled=false;
+  if(error){showMessage(message,"Submission failed: "+error.message,true);return;}
+  document.getElementById("taskSubmissionForm").reset();
+  showMessage(message,"Your work has been submitted for review.");
+  await loadTaskSubmissions(activeTaskFocus.id);
+}
+async function reviewTaskSubmission(submissionId,status){
+  if(!activeTaskFocus)return;
+  const feedback=document.getElementById("submission-feedback-"+submissionId)?.value.trim()||"";
+  if(status==="changes_requested"&&!feedback){showMessage(document.getElementById("taskSubmissionMessage"),"Add feedback explaining what needs to change.",true);return;}
+  const {error}=await supabaseClient.from("project_task_submissions").update({
+    status,review_feedback:feedback,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()
+  }).eq("id",submissionId);
+  if(error){showMessage(document.getElementById("taskSubmissionMessage"),"Review could not be saved: "+error.message,true);return;}
+  if(status==="approved"){
+    await supabaseClient.from("project_tasks").update({status:"done"}).eq("id",activeTaskFocus.id);
+    activeTaskFocus.status="done";
+    document.getElementById("taskFocusStatus").value="done";
+    await loadProjectWorkspace();
+  }
+  showMessage(document.getElementById("taskSubmissionMessage"),status==="approved"?"Work approved. The task is now marked complete.":"Revision requested. Feedback has been sent to the assignee.");
+  await loadTaskSubmissions(activeTaskFocus.id);
+}
+async function saveTaskFocusStatus(){
+  if(!activeTaskFocus)return;
+  const button=document.getElementById("saveTaskFocusStatus"),status=document.getElementById("taskFocusStatus").value,msg=document.getElementById("taskFocusMessage");
+  button.disabled=true;
+  const {error}=await supabaseClient.from("project_tasks").update({status}).eq("id",activeTaskFocus.id);
+  button.disabled=false;
+  if(error){showMessage(msg,"Could not update this task: "+error.message,true);return;}
+  activeTaskFocus.status=status;showMessage(msg,"Task progress saved.");
+  await loadProjectWorkspace();
+  renderTaskFocus(activeTaskFocus);
 }
 async function loadProjectWorkspace(){
   if(!activeProjectId)return;
@@ -706,7 +889,8 @@ async function loadProjectWorkspace(){
         else await loadProjectWorkspace();
         statusSelect.disabled=false;
       });
-      controls.append(statusSelect);card.append(title,desc,meta,controls);group.append(card);
+      const openTask=makeProjectButton("View task","secondary-button",()=>{renderTaskFocus(task);setWorkspaceTab("tasks");});
+      controls.append(statusSelect,openTask);card.append(title,desc,meta,controls);group.append(card);
     });
     taskList.append(group);
   });
@@ -847,7 +1031,7 @@ async function loadMyWork(){
  const {data:tasks,error}=await supabaseClient.from("project_tasks").select("*").eq("assignee_id",currentUser.id).order("due_date",{ascending:true}).limit(100);
  if(error){host.textContent="Could not load your tasks: "+error.message;return;}
  const ids=[...new Set((tasks||[]).map(t=>t.project_id))];
- const {data:projects}=ids.length?await supabaseClient.from("projects").select("id,title,description").in("id",ids):{data:[]};
+ const {data:projects}=ids.length?await supabaseClient.from("projects").select("id,title,description,owner_id").in("id",ids):{data:[]};
  const byId=new Map((projects||[]).map(p=>[p.id,p]));
  host.innerHTML="";
  const today=new Date().toISOString().slice(0,10);
@@ -863,7 +1047,7 @@ async function loadMyWork(){
   const status=document.createElement("select");status.setAttribute("aria-label","Update your task progress");
   [["todo","To do"],["in_progress","In progress"],["done","Completed"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;o.selected=v===task.status;status.append(o);});
   status.addEventListener("change",async()=>{status.disabled=true;const r=await supabaseClient.from("project_tasks").update({status:status.value}).eq("id",task.id);status.disabled=false;if(r.error){status.value=task.status;alert("Could not update task: "+r.error.message);return;}await loadMyWork();if(activeProjectId===task.project_id){await loadProjectWorkspace();await loadProjectExtras();}});
-  const open=makeProjectButton("Open project","secondary-button",()=>{const p=byId.get(task.project_id);if(p)openProject(p);});
+  const open=makeProjectButton("Open project","secondary-button",()=>{const p=byId.get(task.project_id);if(p)openProject(p,task.id);});
   card.append(title,project,due,status,open);host.append(card);
  });
 }
@@ -1234,33 +1418,80 @@ function renderPeople(people){
 }
 async function loadConversations(){
  const box=document.getElementById("conversationList");if(!box||!currentUser)return;
- const {data,error}=await supabaseClient.from("direct_messages").select("sender_id,recipient_id,content,created_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(250);
+ const {data,error}=await supabaseClient.from("direct_messages").select("sender_id,recipient_id,content,created_at,read_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(500);
  if(error){box.textContent="Could not load conversations: "+error.message;return;}
- const latest=new Map();(data||[]).forEach(m=>{const id=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;if(!latest.has(id))latest.set(id,m);});
- const ids=[...latest.keys()];box.innerHTML="";if(!ids.length){box.textContent="Your conversations will appear here.";return;}
+ const latest=new Map(),unread=new Map();
+ (data||[]).forEach(m=>{
+   const id=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;
+   if(!latest.has(id))latest.set(id,m);
+   if(m.recipient_id===currentUser.id&&!m.read_at)unread.set(id,(unread.get(id)||0)+1);
+ });
+ const totalUnread=[...unread.values()].reduce((sum,n)=>sum+n,0);
+ const inboxBadge=document.getElementById("messageUnreadCount");
+ if(inboxBadge){inboxBadge.textContent=String(totalUnread);inboxBadge.hidden=!totalUnread;}
+ const ids=[...latest.keys()];box.innerHTML="";
+ if(!ids.length){box.textContent="Your conversations will appear here.";return;}
  const {data:users,error:userErr}=await supabaseClient.from("profiles").select("id,full_name,role,avatar_url").in("id",ids);
  if(userErr){box.textContent="Could not load conversation members.";return;}
  const byId=new Map((users||[]).map(p=>[p.id,p]));
- ids.forEach(id=>{const p=byId.get(id);if(!p)return;const b=document.createElement("button");b.type="button";b.className="person-row";const img=document.createElement("img");img.className="avatar-image small-avatar";renderAvatar(img,p.avatar_url);const span=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=p.full_name||"Community member";small.textContent=latest.get(id).content.slice(0,55);span.append(strong,small);b.append(img,span);b.addEventListener("click",()=>openConversation(p));box.append(b);});
+ ids.forEach(id=>{
+   const p=byId.get(id);if(!p)return;
+   const b=document.createElement("button");b.type="button";b.className="person-row sc-conversation-row";
+   const img=document.createElement("img");img.className="avatar-image small-avatar";renderAvatar(img,p.avatar_url);
+   const span=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");
+   strong.textContent=p.full_name||"Community member";
+   const last=latest.get(id);small.textContent=(last.sender_id===currentUser.id?"You: ":"")+last.content.slice(0,55);
+   span.append(strong,small);b.append(img,span);
+   const count=unread.get(id)||0;
+   if(count){const badge=document.createElement("span");badge.className="sc-unread-badge";badge.textContent=count>99?"99+":String(count);badge.setAttribute("aria-label",count+" unread messages");b.append(badge);}
+   if(activeChatUser?.id===id)b.classList.add("active");
+   b.addEventListener("click",()=>openConversation(p));box.append(b);
+ });
+}
+async function markConversationRead(otherId){
+ if(!currentUser||!otherId)return;
+ const {error}=await supabaseClient.from("direct_messages").update({read_at:new Date().toISOString()})
+   .eq("recipient_id",currentUser.id).eq("sender_id",otherId).is("read_at",null);
+ if(error){console.warn("Could not mark messages as read:",error.message);return;}
 }
 async function openConversation(person){
  if(!currentUser||!person||person.id===currentUser.id)return;
  activeChatUser=person;document.querySelector(".message-layout")?.classList.add("chat-open");document.getElementById("chatEmpty").hidden=true;document.getElementById("chatActive").hidden=false;document.getElementById("chatName").textContent=person.full_name||"Community member";renderAvatar(document.getElementById("chatAvatar"),person.avatar_url);
  if(messageChannel){await supabaseClient.removeChannel(messageChannel);messageChannel=null;}
  await loadChatMessages();
+ await markConversationRead(person.id);
+ await loadConversations();
  const selectedId=person.id;
- messageChannel=supabaseClient.channel("dm-"+currentUser.id+"-"+selectedId).on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages"},payload=>{const m=payload.new;if(activeChatUser?.id===selectedId&&((m.sender_id===currentUser.id&&m.recipient_id===selectedId)||(m.sender_id===selectedId&&m.recipient_id===currentUser.id))){appendChatMessage(m);loadConversations();}}).subscribe();
+ messageChannel=supabaseClient.channel("dm-"+currentUser.id+"-"+selectedId)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages"},async payload=>{
+   const m=payload.new;
+   if(activeChatUser?.id===selectedId&&((m.sender_id===currentUser.id&&m.recipient_id===selectedId)||(m.sender_id===selectedId&&m.recipient_id===currentUser.id))){
+    appendChatMessage(m);
+    if(m.recipient_id===currentUser.id)await markConversationRead(selectedId);
+    await loadConversations();
+   }
+  })
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"direct_messages"},payload=>{
+   const m=payload.new;
+   if(m.sender_id===currentUser.id&&m.recipient_id===selectedId){
+     const bubble=document.querySelector('[data-message-id="'+m.id+'"]');
+     const status=bubble?.querySelector(".message-read-status");
+     if(status)status.textContent=m.read_at?"Seen":"Sent";
+   }
+  }).subscribe();
 }
 async function loadChatMessages(){
  if(!activeChatUser||!currentUser)return;const area=document.getElementById("chatMessages");area.textContent="Loading messages...";
  const other=activeChatUser.id;
- const {data,error}=await supabaseClient.from("direct_messages").select("id,sender_id,recipient_id,content,created_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+other+"),and(sender_id.eq."+other+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(500);
+ const {data,error}=await supabaseClient.from("direct_messages").select("id,sender_id,recipient_id,content,created_at,read_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+other+"),and(sender_id.eq."+other+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(500);
  if(error){area.textContent="Could not load messages: "+error.message;return;}area.innerHTML="";(data||[]).forEach(appendChatMessage);area.scrollTop=area.scrollHeight;
 }
 function appendChatMessage(m){
  const area=document.getElementById("chatMessages");if(!area||!activeChatUser||area.querySelector('[data-message-id="'+m.id+'"]'))return;
  const b=document.createElement("div");b.className="chat-bubble"+(m.sender_id===currentUser.id?" mine":"");b.dataset.messageId=m.id;
- const body=document.createElement("div"),time=document.createElement("small");body.textContent=m.content;time.textContent=new Date(m.created_at).toLocaleString();b.append(body,time);area.append(b);area.scrollTop=area.scrollHeight;
+ const body=document.createElement("div"),time=document.createElement("small");body.textContent=m.content;time.textContent=new Date(m.created_at).toLocaleString();b.append(body,time);
+ if(m.sender_id===currentUser.id){const status=document.createElement("small");status.className="message-read-status";status.textContent=m.read_at?"Seen":"Sent";b.append(status);}
+ area.append(b);area.scrollTop=area.scrollHeight;
 }
 async function sendDirectMessage(event){
  event.preventDefault();const input=document.getElementById("messageInput"),btn=document.getElementById("sendMessageButton"),content=input.value.trim();if(!content||!activeChatUser||!currentUser||btn.disabled)return;
@@ -1313,6 +1544,7 @@ function startApp() {
     supabaseUrl,
     supabaseKey
   );
+  window.SteveConnectSupabaseClient = supabaseClient;
 
   statusText.textContent = "Connected to Supabase";
 
@@ -1402,8 +1634,13 @@ document.getElementById("taskForm").addEventListener("submit", createProjectTask
 document.getElementById("milestoneForm").addEventListener("submit", createProjectMilestone);
 document.getElementById("projectCommentForm").addEventListener("submit",addProjectComment);
 document.getElementById("projectFileForm").addEventListener("submit",uploadProjectFile);
-document.getElementById("backToProjects").addEventListener("click",()=>{document.getElementById("projectWorkspace").hidden=true;document.getElementById("projectBrowse").hidden=false;activeProjectId=null;activeProject=null;loadProjects();});
+document.getElementById("backToProjects").addEventListener("click",()=>{document.getElementById("projectWorkspace").hidden=true;document.getElementById("projectBrowse").hidden=false;activeProjectId=null;activeProject=null;activeTaskFocus=null;const u=new URL(window.location.href);u.searchParams.delete("project");u.searchParams.delete("task");u.hash="projects";window.history.replaceState({view:"projects"},"",u);loadProjects();});
 document.getElementById("avatarInput").addEventListener("change", uploadProfileAvatar);
+document.getElementById("profileEditForm").addEventListener("submit",saveProfileDetails);
+["profileHeadline","profileBio","profileLocation","profileWebsite","profileSkills"].forEach(id=>document.getElementById(id).addEventListener("input",updateProfilePreview));
+document.getElementById("closeTaskFocus").addEventListener("click",()=>{document.getElementById("workspaceTaskFocus").hidden=true;activeTaskFocus=null;});
+document.getElementById("saveTaskFocusStatus").addEventListener("click",saveTaskFocusStatus);
+document.getElementById("taskSubmissionForm").addEventListener("submit",submitTaskWork);
 document.getElementById("memberSearch").addEventListener("input", event => {
  const term=event.target.value.trim().toLowerCase();
  renderPeople(peopleCache.filter(p=>(p.full_name||"").toLowerCase().includes(term)));

@@ -7,6 +7,8 @@ on:
     branches:
       - main
       - feature/steve-connect-auth-recovery-clean
+      - feature/workspace-messaging-profile-v2
+      - feature/steve-connect-consolidated-release
 
 jobs:
   frontend-and-edge-types:
@@ -25,6 +27,12 @@ jobs:
         run: |
           node --check js/typed/auth-ui.js
           node --check js/app.js
+          node --check js/steve-ai.js
+          node --check js/steve-python-api.js
+          node --check js/config.js
+      - name: Check Python API syntax
+        run: |
+          python -m compileall -q python-service/app
       - name: Format shared Edge Function contracts
         run: deno fmt --check supabase/functions/_shared/contracts.ts
       - name: Type check email authentication Edge Function
