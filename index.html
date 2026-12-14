@@ -253,6 +253,18 @@
             <p id="taskFocusDescription" class="muted"></p><div class="sc-task-focus-meta"><span id="taskFocusDue">No due date</span><span id="taskFocusAssignee">Assigned member</span></div>
             <div class="sc-task-focus-controls"><label for="taskFocusStatus">Update progress</label><select id="taskFocusStatus"><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Completed</option></select><button id="saveTaskFocusStatus" class="primary-button" type="button">Save progress</button></div>
             <p id="taskFocusMessage" class="message" role="status"></p>
+            <div class="sc-task-submission">
+              <div class="sc-card-heading"><div><span class="eyebrow">DELIVERABLES</span><h4>Submit your work</h4><p class="muted">Share what you completed and add a secure link to your file if needed.</p></div></div>
+              <form id="taskSubmissionForm" class="sc-task-submission-form">
+                <label for="taskSubmissionText">Work summary</label>
+                <textarea id="taskSubmissionText" rows="4" maxlength="5000" placeholder="Describe what you completed, decisions made, and anything the reviewer should know." required></textarea>
+                <label for="taskSubmissionUrl">Deliverable link (optional)</label>
+                <input id="taskSubmissionUrl" type="url" maxlength="500" placeholder="https://...">
+                <button id="submitTaskWorkButton" class="primary-button" type="submit">Submit for review</button>
+              </form>
+              <p id="taskSubmissionMessage" class="message" role="status"></p>
+              <div class="sc-task-submission-history"><h4>Submission history</h4><div id="taskSubmissionHistory"><p class="muted">Choose a task to view submissions.</p></div></div>
+            </div>
           </section>
           <div class="workspace-summary" data-workspace-panel="overview"><span id="workspaceMemberCount">0 members</span><span>Progress updates as tasks are completed</span></div>
           <section class="workspace-quick-start" data-workspace-panel="overview" aria-label="Recommended next actions">
