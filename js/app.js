@@ -746,16 +746,19 @@ async function loadTaskSubmissions(taskId){
   if(!host)return;
   host.innerHTML="<p class='muted'>Loading submissions…</p>";
   const {data,error}=await supabaseClient.from("project_task_submissions")
-    .select("id,task_id,submitted_by,submission_text,attachment_url,status,review_feedback,reviewed_by,reviewed_at,created_at,profiles:submitted_by(full_name)")
+    .select("id,task_id,submitted_by,submission_text,attachment_url,status,review_feedback,reviewed_by,reviewed_at,created_at")
     .eq("task_id",taskId).order("created_at",{ascending:false}).limit(30);
   host.replaceChildren();
   if(error){host.textContent="Could not load submissions: "+error.message;return;}
   if(!data?.length){host.innerHTML="<p class='muted'>No submissions yet. Your work and review history will appear here.</p>";return;}
+  const authorIds=[...new Set(data.map(item=>item.submitted_by))];
+  const {data:authors}=await supabaseClient.from("profiles").select("id,full_name").in("id",authorIds);
+  const authorNames=new Map((authors||[]).map(profile=>[profile.id,profile.full_name]));
   const isReviewer=activeProject?.owner_id===currentUser?.id||activeTaskFocus?.created_by===currentUser?.id||currentProfile?.role==="admin";
   data.forEach(item=>{
     const card=document.createElement("article");card.className="sc-task-submission-card";
     const top=document.createElement("div");top.className="sc-task-submission-top";
-    const author=document.createElement("strong");author.textContent=item.profiles?.full_name||"Project member";
+    const author=document.createElement("strong");author.textContent=authorNames.get(item.submitted_by)||"Project member";
     const status=document.createElement("span");status.className="sc-submission-status "+item.status;status.textContent=({submitted:"Awaiting review",changes_requested:"Changes requested",approved:"Approved"})[item.status]||item.status;
     top.append(author,status);
     const body=document.createElement("p");body.textContent=item.submission_text;
@@ -1005,7 +1008,7 @@ async function loadMyWork(){
  const {data:tasks,error}=await supabaseClient.from("project_tasks").select("*").eq("assignee_id",currentUser.id).order("due_date",{ascending:true}).limit(100);
  if(error){host.textContent="Could not load your tasks: "+error.message;return;}
  const ids=[...new Set((tasks||[]).map(t=>t.project_id))];
- const {data:projects}=ids.length?await supabaseClient.from("projects").select("id,title,description").in("id",ids):{data:[]};
+ const {data:projects}=ids.length?await supabaseClient.from("projects").select("id,title,description,owner_id").in("id",ids):{data:[]};
  const byId=new Map((projects||[]).map(p=>[p.id,p]));
  host.innerHTML="";
  const today=new Date().toISOString().slice(0,10);
