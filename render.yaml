@@ -12,7 +12,7 @@ services:
         value: production
       - key: SUPABASE_URL
         sync: false
-      - key: SUPABASE_ANON_KEY
+      - key: SUPABASE_PUBLISHABLE_KEY
         sync: false
       - key: ALLOWED_ORIGINS
         value: https://okiemostephen-collab.github.io
