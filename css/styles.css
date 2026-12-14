@@ -1945,3 +1945,93 @@ body.dashboard-active .nav-button .nav-mark{fill:none;stroke:currentColor;stroke
 .sc-unread-badge,.sc-unread-total{display:inline-flex;align-items:center;justify-content:center;min-width:1.35rem;height:1.35rem;padding:0 .35rem;border-radius:999px;background:#ef4444;color:#fff;font-size:.7rem;font-weight:800}
 .sc-unread-total{margin-left:.35rem;vertical-align:middle}
 .message-read-status{opacity:.75;font-size:.68rem!important;margin-left:.35rem}
+
+
+/* Consolidated gradient treatment for profile, projects and workspace. */
+body.dashboard-active .sc-profile-page,
+body.dashboard-active .projects-view,
+body.dashboard-active .sc-messages-page,
+body.dashboard-active .steve-ai-page{
+  background:linear-gradient(145deg,#0a1229 0%,#101b3a 58%,#17113c 100%);
+  border:1px solid rgba(104,139,255,.25);
+  color:#eef3ff;
+  box-shadow:0 18px 55px rgba(4,9,28,.25);
+}
+body.dashboard-active .sc-profile-page h2,
+body.dashboard-active .projects-view h2,
+body.dashboard-active .sc-messages-page h2,
+body.dashboard-active .steve-ai-page h2,
+body.dashboard-active .sc-profile-page h3,
+body.dashboard-active .projects-view h3{color:#f7f9ff}
+body.dashboard-active .sc-profile-page .muted,
+body.dashboard-active .projects-view .muted,
+body.dashboard-active .sc-messages-page .muted,
+body.dashboard-active .steve-ai-page .muted{color:#aab8d8}
+body.dashboard-active .sc-profile-person,
+body.dashboard-active .sc-profile-completion,
+body.dashboard-active .sc-profile-editor,
+body.dashboard-active .sc-profile-preview,
+body.dashboard-active .project-guided-panel,
+body.dashboard-active .project-card,
+body.dashboard-active .workspace-form,
+body.dashboard-active .task-column,
+body.dashboard-active .milestone-card,
+body.dashboard-active .sc-message-rail,
+body.dashboard-active .sc-chat-stage{
+  background:linear-gradient(145deg,rgba(25,40,79,.96),rgba(12,21,46,.98))!important;
+  border:1px solid rgba(123,151,230,.24)!important;
+  color:#edf2ff!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.16);
+}
+body.dashboard-active .sc-profile-editor input,
+body.dashboard-active .sc-profile-editor textarea,
+body.dashboard-active .project-guided-panel input,
+body.dashboard-active .project-guided-panel textarea,
+body.dashboard-active .projects-view input,
+body.dashboard-active .projects-view textarea,
+body.dashboard-active .sc-messages-page input,
+body.dashboard-active .sc-messages-page textarea{
+  background:rgba(4,11,29,.72);
+  color:#f7f9ff;
+  border-color:rgba(140,164,235,.28);
+}
+body.dashboard-active .sc-profile-tags span,
+body.dashboard-active .project-guided-step,
+body.dashboard-active .project-tag,
+body.dashboard-active .task-count{
+  background:linear-gradient(110deg,rgba(8,123,255,.2),rgba(139,53,245,.2));
+  border:1px solid rgba(125,145,255,.2);
+  color:#cfe3ff;
+}
+body.dashboard-active .sc-profile-person{background:linear-gradient(120deg,#123b78 0%,#24205f 62%,#45227b 100%)!important}
+body.dashboard-active .sc-profile-completion{background:linear-gradient(120deg,#103d57 0%,#152c60 55%,#302064 100%)!important}
+body.dashboard-active .project-card:nth-child(3n+1){background:linear-gradient(145deg,#103d68,#15234a)!important}
+body.dashboard-active .project-card:nth-child(3n+2){background:linear-gradient(145deg,#33205e,#17224a)!important}
+body.dashboard-active .project-card:nth-child(3n){background:linear-gradient(145deg,#0d4b55,#152b4b)!important}
+.steve-ai-workspace{display:grid;grid-template-columns:minmax(220px,.72fr) minmax(0,1.55fr);gap:18px;align-items:stretch}
+.steve-ai-intro-card,.steve-ai-chat-card{min-width:0;border:1px solid rgba(126,151,235,.23);border-radius:20px;background:linear-gradient(145deg,rgba(22,39,79,.96),rgba(13,20,47,.98));padding:20px;color:#eef3ff}
+.steve-ai-avatar{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:24px;background:linear-gradient(135deg,#087bff,#8b35f5 65%,#16d9f5);font-size:25px;font-weight:900;box-shadow:0 0 30px rgba(53,113,255,.3)}
+.steve-ai-avatar span{position:absolute;right:8px;top:4px;color:#b9f9ff;font-size:17px}
+.steve-ai-mode{display:inline-block;margin:18px 0 8px;padding:6px 9px;border-radius:30px;background:rgba(22,217,245,.12);color:#83eaff;font-size:9px;font-weight:900;letter-spacing:1px}
+.steve-ai-intro-card h3{margin:6px 0;color:#fff;font-size:21px}.steve-ai-intro-card p{color:#aebcdd;font-size:13px;line-height:1.65}
+.steve-ai-prompts{display:grid;gap:8px;margin-top:18px}
+.steve-ai-prompts button{padding:11px 12px;text-align:left;border:1px solid rgba(132,157,239,.2);border-radius:11px;background:linear-gradient(100deg,rgba(8,123,255,.13),rgba(139,53,245,.13));color:#e8efff;font-size:12px;font-weight:700}
+.steve-ai-prompts button:hover{border-color:#28baff;background:linear-gradient(100deg,rgba(8,123,255,.28),rgba(139,53,245,.25))}
+.steve-ai-chat-card{display:flex;flex-direction:column;min-height:520px;padding:0;overflow:hidden}
+.steve-ai-chat-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:17px 18px;border-bottom:1px solid rgba(132,157,239,.17);background:linear-gradient(100deg,rgba(8,123,255,.16),rgba(139,53,245,.18))}
+.steve-ai-chat-heading strong,.steve-ai-chat-heading span{display:block}.steve-ai-chat-heading>div>span{margin-top:4px;color:#aab9db;font-size:10px}.steve-ai-chat-heading i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#25dfad;box-shadow:0 0 10px #25dfad}
+#steveAiClear{border:1px solid rgba(180,195,255,.2);border-radius:9px;padding:7px 10px;background:rgba(255,255,255,.06);color:#c9d5f5;font-size:11px}
+.steve-ai-messages{display:flex;flex:1;flex-direction:column;gap:11px;min-height:280px;max-height:480px;overflow:auto;padding:17px}
+.steve-ai-message{max-width:90%;padding:11px 13px;border:1px solid rgba(149,169,240,.16);border-radius:14px;background:rgba(255,255,255,.055);color:#e9efff;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.steve-ai-message.user{align-self:flex-end;background:linear-gradient(120deg,rgba(8,123,255,.3),rgba(139,53,245,.28));border-color:rgba(68,155,255,.32)}
+.steve-ai-message.assistant{align-self:flex-start}
+.steve-ai-message strong{display:block;margin-bottom:4px;color:#9cecff;font-size:10px;letter-spacing:.4px}
+.steve-ai-message p{margin:0}
+.steve-ai-message.pending{color:#9fb2dc;font-style:italic}
+.steve-ai-compose{display:flex;align-items:flex-end;gap:9px;padding:13px;border-top:1px solid rgba(132,157,239,.17)}
+#steveAiInput{min-width:0;min-height:48px;max-height:120px;resize:vertical;border:1px solid rgba(132,157,239,.27);border-radius:12px;background:rgba(4,10,27,.75);color:#fff;font-size:13px}
+#steveAiInput::placeholder{color:#8192ba}
+#steveAiSend{flex:0 0 auto;min-height:45px;padding:0 17px;border:0;border-radius:12px;background:linear-gradient(100deg,#087bff,#8b35f5,#16d9f5);color:#fff;font-weight:800}
+#steveAiSend:disabled{opacity:.55}
+.steve-ai-disclaimer{margin:0;padding:0 15px 12px;color:#8798bd;font-size:10px}
+@media(max-width:760px){.steve-ai-workspace{grid-template-columns:1fr}.steve-ai-chat-card{min-height:470px}.steve-ai-messages{max-height:390px}}
