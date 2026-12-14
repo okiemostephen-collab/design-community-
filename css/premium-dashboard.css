@@ -1,0 +1,380 @@
+/* STEVE CONNECT — PREMIUM DASHBOARD REFRESH
+   Deep midnight surfaces, electric blue/cyan accents, violet used sparingly.
+   Loaded after the legacy stylesheet so the new contrast system wins. */
+:root{
+  --sc-night:#080f2b;--sc-night-2:#0d1736;--sc-panel:#111d3d;
+  --sc-panel-2:#152448;--sc-line:rgba(153,178,235,.20);
+  --sc-white:#f5f8ff;--sc-copy:#dce6ff;--sc-muted:#aab9d8;
+  --sc-electric:#087bff;--sc-cyan:#16d9f5;--sc-violet:#8b35f5;
+}
+body.dashboard-active{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(8,123,255,.17),transparent 34rem),
+    radial-gradient(ellipse at 94% 8%,rgba(139,53,245,.15),transparent 31rem),
+    radial-gradient(ellipse at 65% 100%,rgba(22,217,245,.07),transparent 34rem),
+    var(--sc-night)!important;
+  color:var(--sc-copy)!important;
+}
+body.dashboard-active .topbar{
+  background:rgba(7,13,34,.96)!important;color:var(--sc-white)!important;
+  border-bottom:1px solid var(--sc-line)!important;box-shadow:0 12px 32px rgba(0,0,0,.24)!important;
+  backdrop-filter:blur(18px)!important;
+}
+body.dashboard-active .brand,body.dashboard-active .brand-wordmark{color:#fff!important}
+body.dashboard-active .brand-wordmark strong:last-child{color:#62dfff!important;background:none!important}
+body.dashboard-active .status{color:#b8c9ed!important}
+body.dashboard-active .main-nav{
+  background:rgba(12,21,48,.9)!important;border:1px solid var(--sc-line)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.2)!important;
+}
+body.dashboard-active .nav-button,body.dashboard-active .nav-button.active{
+  color:#bdcbed!important;background:linear-gradient(145deg,#142348,#0d1836)!important;
+  border:1px solid rgba(150,176,235,.18)!important;box-shadow:none!important;
+}
+body.dashboard-active .nav-button.active{
+  color:#fff!important;background:linear-gradient(110deg,#086ce0,#5435bd)!important;
+  border-color:rgba(65,194,255,.55)!important;box-shadow:0 8px 24px rgba(8,123,255,.24)!important;
+}
+body.dashboard-active .nav-button.active .nav-mark{stroke:#fff!important}
+body.dashboard-active .eyebrow{color:#67dfff!important}
+body.dashboard-active .muted,body.dashboard-active .section-heading .muted{color:var(--sc-muted)!important}
+body.dashboard-active h1,body.dashboard-active h2,body.dashboard-active h3,
+body.dashboard-active h4,body.dashboard-active .section-heading h2{color:#f4f7ff!important}
+body.dashboard-active .message{color:#83e8d2!important}
+
+/* COMMUNITY — image-led editorial layout */
+body.dashboard-active #communityView{
+  color:var(--sc-copy)!important;background:linear-gradient(145deg,rgba(17,29,61,.98),rgba(8,15,43,.98))!important;
+  border:1px solid var(--sc-line)!important;box-shadow:0 22px 60px rgba(0,0,0,.28)!important;
+}
+body.dashboard-active #communityView .section-heading h2{font-size:clamp(30px,4vw,42px)!important;letter-spacing:-1.2px}
+body.dashboard-active #communityView .sc-guide-intro{
+  display:grid;grid-template-columns:minmax(0,.9fr) minmax(300px,1.1fr);gap:22px;align-items:stretch;
+  padding:clamp(20px,3vw,32px)!important;border:1px solid rgba(104,158,255,.3)!important;
+  border-radius:22px!important;
+  background:linear-gradient(110deg,rgba(12,29,67,.98),rgba(21,31,75,.92))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.05),0 18px 45px rgba(0,0,0,.2)!important;
+}
+body.dashboard-active #communityView .sc-guide-intro h3{color:#fff!important;font-size:clamp(24px,3vw,34px)!important}
+body.dashboard-active #communityView .sc-guide-intro p:not(.eyebrow){color:#c1cdea!important}
+body.dashboard-active #communityView .sc-guide-art{
+  min-height:260px!important;border-radius:18px!important;overflow:hidden!important;
+  background:
+   linear-gradient(180deg,rgba(8,15,43,.02),rgba(8,15,43,.34)),
+   url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85") center/cover!important;
+  border:1px solid rgba(159,190,255,.25)!important;box-shadow:0 14px 34px rgba(0,0,0,.28)!important;
+}
+body.dashboard-active #communityView .sc-guide-art .art-person,
+body.dashboard-active #communityView .sc-guide-art .art-bubble,
+body.dashboard-active #communityView .sc-guide-art .art-orbit{display:none!important}
+body.dashboard-active #communityView .sc-journey-step{
+  background:linear-gradient(145deg,#142448,#0d1938)!important;color:#e7efff!important;
+  border:1px solid rgba(145,174,235,.18)!important;border-radius:17px!important;
+  box-shadow:0 10px 24px rgba(0,0,0,.17)!important;
+}
+body.dashboard-active #communityView .sc-journey-step strong{color:#f5f8ff!important}
+body.dashboard-active #communityView .sc-journey-step p{color:#b6c5e3!important}
+body.dashboard-active #communityView .sc-step-art{
+  background:linear-gradient(135deg,rgba(8,123,255,.24),rgba(139,53,245,.24))!important;
+  color:#79e7ff!important;border:1px solid rgba(102,181,255,.2)!important;
+}
+body.dashboard-active #communityView .sc-community-motto{color:#75e5ff!important}
+body.dashboard-active #communityView .announcement-heading h2,
+body.dashboard-active #communityView .announcement-heading h3{color:#fff!important}
+body.dashboard-active #communityView .announcement-card,
+body.dashboard-active #communityView .member-notification,
+body.dashboard-active #communityView .community-shortcut{
+  color:#eaf1ff!important;background:linear-gradient(145deg,#142448,#0d1938)!important;
+  border:1px solid rgba(145,174,235,.2)!important;box-shadow:0 10px 25px rgba(0,0,0,.16)!important;
+}
+body.dashboard-active #communityView .announcement-card strong,
+body.dashboard-active #communityView .member-notification strong,
+body.dashboard-active #communityView .community-shortcut strong{color:#fff!important}
+body.dashboard-active #communityView .announcement-card p,
+body.dashboard-active #communityView .member-notification p,
+body.dashboard-active #communityView .community-shortcut span{color:#b8c8e7!important}
+body.dashboard-active #communityView .community-shortcut{border-top:2px solid #168bff!important}
+body.dashboard-active #communityView .announcement-composer{
+  background:#101d3e!important;border:1px solid var(--sc-line)!important;border-radius:16px!important;
+}
+body.dashboard-active #communityView .announcement-composer label{color:#e5edff!important}
+body.dashboard-active #communityView .announcement-composer input,
+body.dashboard-active #communityView .announcement-composer textarea{
+  color:#f5f8ff!important;background:#09132e!important;border-color:rgba(145,174,235,.28)!important;
+}
+.sc-community-visual-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;margin:22px 0 28px}
+.sc-community-visual-card{position:relative;min-height:230px;overflow:hidden;border:1px solid rgba(150,178,240,.22);border-radius:19px;background:#101d3e;box-shadow:0 16px 34px rgba(0,0,0,.22)}
+.sc-community-visual-card img{display:block;width:100%;height:100%;min-height:230px;object-fit:cover;transition:transform .45s ease,filter .3s ease;filter:saturate(1.05) contrast(1.04)}
+.sc-community-visual-card:hover img{transform:scale(1.045)}
+.sc-community-visual-card:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(180deg,transparent,rgba(5,12,33,.94))}
+.sc-community-visual-copy{position:absolute;z-index:1;left:18px;right:18px;bottom:17px}
+.sc-community-visual-copy span{display:inline-block;margin-bottom:6px;color:#79e8ff;font-size:10px;font-weight:850;letter-spacing:.14em}
+.sc-community-visual-copy h3{margin:0;color:#fff!important;font-size:19px!important}
+.sc-community-visual-copy p{margin:4px 0 0;color:#d2def7!important;font-size:12px;line-height:1.5}
+
+/* PROJECTS — readable cards, tags, forms and workspace details */
+body.dashboard-active #projectsView{
+  color:var(--sc-copy)!important;background:linear-gradient(145deg,#111d3d,#0a1430)!important;
+  border:1px solid var(--sc-line)!important;box-shadow:0 22px 60px rgba(0,0,0,.28)!important;
+}
+body.dashboard-active #projectsView .project-guided-panel,
+body.dashboard-active #projectsView .project-guide-card,
+body.dashboard-active #projectsView .workspace-quick-start,
+body.dashboard-active #projectsView .project-personal-area,
+body.dashboard-active #projectsView .project-notifications-panel,
+body.dashboard-active #projectsView .project-intro-strip{
+  color:#eaf1ff!important;background:linear-gradient(145deg,#15264d,#101b3b)!important;
+  border:1px solid rgba(145,174,235,.22)!important;box-shadow:0 10px 28px rgba(0,0,0,.18)!important;
+}
+body.dashboard-active #projectsView .project-guided-heading h3,
+body.dashboard-active #projectsView .project-guide-heading h3,
+body.dashboard-active #projectsView .workspace-quick-start h3,
+body.dashboard-active #projectsView .project-personal-area h3,
+body.dashboard-active #projectsView .project-notifications-panel h3{color:#fff!important}
+body.dashboard-active #projectsView .project-guided-heading p,
+body.dashboard-active #projectsView .project-guide-heading p,
+body.dashboard-active #projectsView .project-guide-answer p,
+body.dashboard-active #projectsView .project-guided-step p,
+body.dashboard-active #projectsView .workspace-quick-start p,
+body.dashboard-active #projectsView .project-intro-strip span{color:#bdcbe8!important}
+body.dashboard-active #projectsView .project-guided-step,
+body.dashboard-active #projectsView .project-guide-answer,
+body.dashboard-active #projectsView .workspace-quick-actions button,
+body.dashboard-active #projectsView .project-discovery-tools,
+body.dashboard-active #projectsView .task-template-area{
+  color:#eaf1ff!important;background:#0c1836!important;border:1px solid rgba(145,174,235,.2)!important;
+}
+body.dashboard-active #projectsView .project-guided-step strong,
+body.dashboard-active #projectsView .project-guide-answer strong,
+body.dashboard-active #projectsView .workspace-quick-actions strong{color:#fff!important}
+body.dashboard-active #projectsView .workspace-quick-actions small,
+body.dashboard-active #projectsView .task-template-label{color:#aebfe0!important}
+body.dashboard-active #projectsView .project-grid .project-card,
+body.dashboard-active #projectsView .project-card,
+body.dashboard-active #projectsView .my-task-card,
+body.dashboard-active #projectsView .task-card,
+body.dashboard-active #projectsView .task-column,
+body.dashboard-active #projectsView .milestone-card,
+body.dashboard-active #projectsView .workspace-form,
+body.dashboard-active #projectsView .workspace-team-card,
+body.dashboard-active #projectsView .project-comment,
+body.dashboard-active #projectsView .project-file-row,
+body.dashboard-active #projectsView .project-activity-row,
+body.dashboard-active #projectsView .project-notification{
+  color:#e9f0ff!important;background:linear-gradient(145deg,#16274e,#0e1a39)!important;
+  border:1px solid rgba(145,174,235,.2)!important;box-shadow:0 9px 23px rgba(0,0,0,.16)!important;
+}
+body.dashboard-active #projectsView .project-card h3,
+body.dashboard-active #projectsView .task-card strong,
+body.dashboard-active #projectsView .milestone-card strong,
+body.dashboard-active #projectsView .my-task-card strong,
+body.dashboard-active #projectsView .workspace-team-details strong,
+body.dashboard-active #projectsView .workspace-form h3{color:#fff!important}
+body.dashboard-active #projectsView .project-card p,
+body.dashboard-active #projectsView .task-card p,
+body.dashboard-active #projectsView .task-card small,
+body.dashboard-active #projectsView .milestone-card small,
+body.dashboard-active #projectsView .my-task-card small,
+body.dashboard-active #projectsView .workspace-team-details small,
+body.dashboard-active #projectsView .project-comment p,
+body.dashboard-active #projectsView .project-file-row small,
+body.dashboard-active #projectsView .project-activity-row small{color:#bdcbe8!important}
+body.dashboard-active #projectsView .project-tag,
+body.dashboard-active #projectsView .task-count{
+  display:inline-flex;align-items:center;background:rgba(8,123,255,.18)!important;
+  color:#9bdfff!important;border:1px solid rgba(70,171,255,.34)!important;
+  border-radius:9px;padding:6px 10px;font-size:12px!important;font-weight:850!important;
+}
+body.dashboard-active #projectsView .project-card-actions{display:flex;flex-wrap:wrap;gap:9px}
+body.dashboard-active #projectsView .project-card-actions button,
+body.dashboard-active #projectsView .my-task-card button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+body.dashboard-active #projectsView input,
+body.dashboard-active #projectsView textarea,
+body.dashboard-active #projectsView select{
+  color:#f5f8ff!important;background:#09142f!important;border:1px solid rgba(145,174,235,.3)!important;
+}
+body.dashboard-active #projectsView input::placeholder,
+body.dashboard-active #projectsView textarea::placeholder{color:#93a5c8!important}
+body.dashboard-active #projectsView label{color:#e2ebff!important}
+body.dashboard-active #projectsView .workspace-tab{
+  color:#b9c9e9!important;background:#0c1836!important;border-color:rgba(145,174,235,.2)!important;
+}
+body.dashboard-active #projectsView .workspace-tab.active{
+  color:#fff!important;background:linear-gradient(110deg,#087bff,#6039c9)!important;border-color:#54c9f5!important;
+}
+body.dashboard-active #projectsView .workspace-hero{
+  color:#fff!important;background:linear-gradient(110deg,rgba(8,123,255,.24),rgba(139,53,245,.2),rgba(22,217,245,.1))!important;
+  border:1px solid rgba(104,176,255,.28)!important;
+}
+body.dashboard-active #projectsView .workspace-hero h2,
+body.dashboard-active #projectsView .workspace-hero .muted{color:#fff!important}
+body.dashboard-active #projectsView .workspace-progress strong{color:#70e5ff!important}
+body.dashboard-active #projectsView .workspace-progress span,
+body.dashboard-active #projectsView .workspace-progress small,
+body.dashboard-active #projectsView .workspace-heading-hint,
+body.dashboard-active #projectsView .project-guide-note,
+body.dashboard-active #projectsView .workspace-summary{color:#b9c9e9!important}
+body.dashboard-active #projectsView .task-column h4{color:#f3f7ff!important}
+body.dashboard-active #projectsView .project-guide-questions button,
+body.dashboard-active #projectsView .task-template-list button{
+  color:#d7e7ff!important;background:#13244a!important;border:1px solid rgba(145,174,235,.25)!important;
+}
+body.dashboard-active #projectsView .sc-task-focus,
+body.dashboard-active #projectsView .sc-task-submission{color:#eaf1ff!important}
+body.dashboard-active #projectsView .sc-task-focus h3,
+body.dashboard-active #projectsView .sc-task-submission h4{color:#fff!important}
+body.dashboard-active #projectsView .sc-task-focus-meta span,
+body.dashboard-active #projectsView .sc-task-submission-history{color:#bdcbe8!important}
+body.dashboard-active #projectsView .sc-submission-status{color:#9de8d5!important}
+body.dashboard-active #projectsView .project-card *{overflow-wrap:anywhere}
+body.dashboard-active #projectsView .project-card p,
+body.dashboard-active #projectsView .workspace-hero p,
+body.dashboard-active #projectsView .task-card p{min-height:0;white-space:normal;overflow:visible;text-overflow:clip}
+
+/* MESSAGING — high contrast, vivid member identity and clear chat hierarchy */
+body.dashboard-active #messagesView{
+  color:var(--sc-copy)!important;background:linear-gradient(145deg,#111d3d,#0a1430)!important;
+  border:1px solid var(--sc-line)!important;box-shadow:0 22px 60px rgba(0,0,0,.28)!important;
+}
+body.dashboard-active #messagesView .sc-page-heading h2{color:#fff!important}
+body.dashboard-active #messagesView .sc-page-heading .muted{color:#b9c9e9!important}
+body.dashboard-active #messagesView .sc-message-rail,
+body.dashboard-active #messagesView .sc-chat-stage{
+  background:linear-gradient(145deg,#15264b,#0d1937)!important;
+  border:1px solid rgba(145,174,235,.2)!important;border-radius:18px!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.2)!important;
+}
+body.dashboard-active #messagesView .sc-message-rail-heading h3,
+body.dashboard-active #messagesView .chat-person-heading strong{color:#fff!important}
+body.dashboard-active #messagesView .sc-conversation-heading,
+body.dashboard-active #messagesView .sc-chat-note{color:#9fb2d8!important}
+body.dashboard-active #messagesView .sc-search-wrap input,
+body.dashboard-active #messagesView .chat-compose textarea{
+  color:#f5f8ff!important;background:#08142f!important;border:1px solid rgba(145,174,235,.3)!important;
+}
+body.dashboard-active #messagesView .sc-search-wrap input::placeholder,
+body.dashboard-active #messagesView .chat-compose textarea::placeholder{color:#91a4c9!important}
+body.dashboard-active #messagesView .person-row{
+  min-height:68px!important;background:linear-gradient(120deg,#1a2d56,#122044)!important;
+  color:#eaf1ff!important;border:1px solid rgba(145,174,235,.2)!important;
+  border-left:3px solid #168bff!important;border-radius:13px!important;
+}
+body.dashboard-active #messagesView .person-row:nth-child(3n+2){border-left-color:#8b35f5!important}
+body.dashboard-active #messagesView .person-row:nth-child(3n){border-left-color:#16d9f5!important}
+body.dashboard-active #messagesView .person-row strong{color:#fff!important;font-size:14px!important;font-weight:850!important}
+body.dashboard-active #messagesView .person-row small{color:#b8c9e8!important;font-size:12px!important}
+body.dashboard-active #messagesView .avatar-image{
+  width:48px;height:48px;border:2px solid rgba(99,211,255,.72)!important;
+  background:linear-gradient(135deg,#087bff,#8b35f5)!important;box-shadow:0 0 0 3px rgba(8,123,255,.12);
+}
+body.dashboard-active #messagesView .avatar-image.small-avatar{width:42px;height:42px}
+body.dashboard-active #messagesView img.avatar-image[src^="data:image/svg+xml"]{filter:hue-rotate(175deg) saturate(1.7) brightness(.8)}
+body.dashboard-active #messagesView .sc-chat-topbar{
+  color:#fff!important;background:#122044!important;border-bottom:1px solid var(--sc-line)!important;
+}
+body.dashboard-active #messagesView .chat-messages{
+  background:radial-gradient(ellipse at 50% 0%,rgba(8,123,255,.08),transparent 55%);
+}
+body.dashboard-active #messagesView .chat-bubble{
+  color:#eef4ff!important;background:#1c2d53!important;border:1px solid rgba(145,174,235,.2)!important;
+  font-size:14px!important;line-height:1.7!important;box-shadow:0 7px 16px rgba(0,0,0,.16)!important;
+}
+body.dashboard-active #messagesView .chat-bubble.mine{
+  color:#fff!important;background:linear-gradient(125deg,#087bff,#653bd1)!important;border-color:rgba(104,207,255,.35)!important;
+}
+body.dashboard-active #messagesView .chat-bubble small{color:#d7e4ff!important;opacity:.86}
+body.dashboard-active #messagesView .sc-chat-empty{color:#dbe7ff!important}
+body.dashboard-active #messagesView .sc-chat-empty h3{color:#fff!important}
+body.dashboard-active #messagesView .sc-chat-empty p{color:#b8c9e8!important}
+body.dashboard-active #messagesView .sc-chat-empty-tags span{background:#1a2c53!important;color:#bceaff!important;border:1px solid var(--sc-line)!important}
+body.dashboard-active #messagesView .sc-chat-secure{color:#74e4c7!important}
+
+/* AI — make the assistant feel like a focused premium workspace */
+body.dashboard-active #aiView{
+  color:var(--sc-copy)!important;background:linear-gradient(145deg,#111d3d,#09142f)!important;
+  border:1px solid var(--sc-line)!important;box-shadow:0 22px 60px rgba(0,0,0,.28)!important;
+}
+body.dashboard-active #aiView .sc-page-heading h2{color:#fff!important}
+body.dashboard-active #aiView .sc-page-heading .muted{color:#b9c9e9!important}
+body.dashboard-active #aiView .steve-ai-intro-card,
+body.dashboard-active #aiView .steve-ai-chat-card{
+  color:#eaf1ff!important;background:linear-gradient(145deg,#16284f,#0d1938)!important;
+  border:1px solid rgba(145,174,235,.22)!important;border-radius:20px!important;
+  box-shadow:0 15px 36px rgba(0,0,0,.22)!important;
+}
+body.dashboard-active #aiView .steve-ai-intro-card h3,
+body.dashboard-active #aiView .steve-ai-chat-heading strong{color:#fff!important}
+body.dashboard-active #aiView .steve-ai-intro-card p,
+body.dashboard-active #aiView .steve-ai-disclaimer{color:#b6c6e6!important}
+body.dashboard-active #aiView .steve-ai-prompts button,
+body.dashboard-active #aiView .steve-ai-chat-heading button{
+  color:#dbeaff!important;background:#1a2d56!important;border:1px solid rgba(145,174,235,.22)!important;
+}
+body.dashboard-active #aiView .steve-ai-messages{background:rgba(5,13,34,.5)!important;border:1px solid rgba(145,174,235,.16)!important;border-radius:15px!important}
+body.dashboard-active #aiView .steve-ai-message{color:#eaf1ff!important;background:#1b2b50!important;border:1px solid rgba(145,174,235,.18)!important}
+body.dashboard-active #aiView .steve-ai-message strong{color:#78e4ff!important}
+body.dashboard-active #aiView .steve-ai-message p{color:#e0eaff!important}
+body.dashboard-active #aiView .steve-ai-compose textarea{
+  color:#fff!important;background:#08142f!important;border:1px solid rgba(145,174,235,.3)!important;
+}
+body.dashboard-active #aiView .steve-ai-compose button{
+  color:#fff!important;background:linear-gradient(110deg,#087bff,#7139d5)!important;border:0!important;
+}
+
+/* Profile and Admin: preserve their inner layouts; refine only the outer page canvas. */
+body.dashboard-active #profileView,
+body.dashboard-active #adminView{
+  color:var(--sc-copy)!important;
+  background:linear-gradient(145deg,#101b39,#09142e)!important;
+  border:1px solid var(--sc-line)!important;
+  box-shadow:0 22px 60px rgba(0,0,0,.26)!important;
+}
+body.dashboard-active #profileView>.sc-page-heading h2,
+body.dashboard-active #adminView>.section-heading h2{color:#fff!important}
+body.dashboard-active #profileView>.sc-page-heading .muted,
+body.dashboard-active #adminView>.section-heading .muted{color:#b9c9e9!important}
+body.dashboard-active #profileView .sc-profile-editor,
+body.dashboard-active #profileView .sc-profile-preview,
+body.dashboard-active #adminView .admin-stat,
+body.dashboard-active #adminView .admin-member-card{
+  color:#263449!important;background:#fff!important;border:1px solid #dce3ed!important;
+}
+body.dashboard-active #profileView .sc-profile-editor h3,
+body.dashboard-active #profileView .sc-profile-preview h3,
+body.dashboard-active #profileView .sc-profile-preview .eyebrow,
+body.dashboard-active #adminView .admin-stat strong,
+body.dashboard-active #adminView .admin-member-details strong{color:#14213d!important}
+body.dashboard-active #profileView .sc-profile-editor label,
+body.dashboard-active #profileView .sc-profile-preview p,
+body.dashboard-active #adminView .admin-stat span,
+body.dashboard-active #adminView .admin-member-details p,
+body.dashboard-active #adminView .admin-member-details small{color:#4b5a70!important}
+body.dashboard-active #profileView input,
+body.dashboard-active #profileView textarea,
+body.dashboard-active #adminView select{
+  color:#17233d!important;background:#fff!important;border:1px solid #cbd5e1!important;
+}
+
+/* Shared readability and small-screen behavior */
+body.dashboard-active #communityView *,body.dashboard-active #projectsView *,
+body.dashboard-active #messagesView *,body.dashboard-active #aiView *{overflow-wrap:anywhere}
+body.dashboard-active #communityView .sc-community-visual-grid img{max-width:none}
+body.dashboard-active .view input:focus-visible,
+body.dashboard-active .view textarea:focus-visible,
+body.dashboard-active .view select:focus-visible,
+body.dashboard-active .view button:focus-visible{outline:3px solid rgba(22,217,245,.42)!important;outline-offset:3px}
+@media(max-width:850px){
+  body.dashboard-active #communityView .sc-guide-intro{grid-template-columns:1fr}
+  .sc-community-visual-grid{grid-template-columns:1fr 1fr}
+  .sc-community-visual-card:first-child{grid-column:1/-1}
+}
+@media(max-width:600px){
+  .sc-community-visual-grid{grid-template-columns:1fr}
+  .sc-community-visual-card,.sc-community-visual-card img{min-height:205px}
+  body.dashboard-active #communityView .sc-guide-art{min-height:210px!important}
+  body.dashboard-active #projectsView .project-grid{grid-template-columns:1fr}
+  body.dashboard-active #messagesView .sc-chat-stage{min-height:400px}
+}
+@media(prefers-reduced-motion:reduce){
+  .sc-community-visual-card img{transition:none}
+}
