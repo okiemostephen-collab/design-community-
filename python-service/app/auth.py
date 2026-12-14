@@ -1,49 +1,36 @@
 from dataclasses import dataclass
 from typing import Annotated
-
 import httpx
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-
 from app.config import Settings, get_settings
 
-bearer_scheme = HTTPBearer(auto_error=False)
-
+bearer = HTTPBearer(auto_error=False)
 
 @dataclass(frozen=True)
-class AuthenticatedUser:
+class Member:
     id: str
     email: str | None = None
 
-
-async def require_user(
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+async def require_member(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     settings: Annotated[Settings, Depends(get_settings)],
-) -> AuthenticatedUser:
-    if credentials is None or credentials.scheme.lower() != "bearer":
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="A valid Steve Connect session is required.")
-
+) -> Member:
+    if credentials is None:
+        raise HTTPException(status_code=401, detail="Sign in to Steve Connect to use Steve AI.")
     if not settings.supabase_url or not settings.supabase_publishable_key:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Authentication service is not configured.")
-
+        raise HTTPException(status_code=503, detail="Supabase authentication is not configured on the Python service.")
     try:
-        async with httpx.AsyncClient(timeout=8.0) as client:
+        async with httpx.AsyncClient(timeout=10) as client:
             response = await client.get(
-                f"{settings.supabase_url.rstrip('/')}/auth/v1/user",
-                headers={
-                    "apikey": settings.supabase_publishable_key,
-                    "Authorization": f"Bearer {credentials.credentials}",
-                },
+                settings.supabase_url.rstrip("/") + "/auth/v1/user",
+                headers={"apikey": settings.supabase_anon_key, "Authorization": "Bearer " + credentials.credentials},
             )
     except httpx.HTTPError as exc:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Could not reach the authentication service.") from exc
-
+        raise HTTPException(status_code=503, detail="Could not verify your Steve Connect session.") from exc
     if response.status_code != 200:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Your session is invalid or has expired.")
-
-    user = response.json()
-    user_id = user.get("id")
-    if not isinstance(user_id, str) or not user_id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="The authentication response was invalid.")
-
-    return AuthenticatedUser(id=user_id, email=user.get("email"))
+        raise HTTPException(status_code=401, detail="Your session has expired. Sign in again.")
+    data = response.json()
+    if not data.get("id"):
+        raise HTTPException(status_code=401, detail="The authentication service returned an invalid member.")
+    return Member(id=data["id"], email=data.get("email"))
