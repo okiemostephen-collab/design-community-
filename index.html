@@ -10,11 +10,11 @@
   <meta name="description" content="Steve Connect — a creative community for designers, clients and collaborators.">\n  <link rel="manifest" href="./manifest.json">
   <title>Steve Connect | Create. Connect. Collaborate.</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%233b238e%27/%3E%3Ctext x=%2750%27 y=%2768%27 text-anchor=%27middle%27 font-family=%27Arial,sans-serif%27 font-size=%2748%27 font-weight=%27800%27 fill=%27white%27%3ESC%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/styles.css?v=steve-connect-rainbow-identity-20261210-7">
+  <link rel="stylesheet" href="css/styles.css?v=steve-connect-dashboard-v2-20261214-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js" defer></script>
   <script src="js/typed/auth-ui.js" defer></script>
-  <script src="js/app.js?v=steve-connect-guided-projects-20261210-2" defer></script>
+  <script src="js/app.js?v=steve-connect-dashboard-v2-20261214-1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -115,13 +115,55 @@
 
       <nav class="main-nav" id="mainNavigation" aria-label="Main navigation">
         <div class="nav-scroll" role="group" aria-label="Community sections">
-          <button class="nav-button active" data-view="community" type="button" aria-current="page"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="13" r="6"/><circle cx="10" cy="20" r="5"/><circle cx="34" cy="20" r="5"/><path d="M12 39c1-8 6-12 10-12s9 4 10 12M2 39c1-6 4-9 8-9M34 30c4 0 7 3 8 9"/></svg><span>Community</span></button>
+          <button class="nav-button active" data-view="home" type="button" aria-current="page"><span class="nav-glyph">⌂</span><span>Home</span></button><button class="nav-button" data-view="community" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="13" r="6"/><circle cx="10" cy="20" r="5"/><circle cx="34" cy="20" r="5"/><path d="M12 39c1-8 6-12 10-12s9 4 10 12M2 39c1-6 4-9 8-9M34 30c4 0 7 3 8 9"/></svg><span>Community</span></button>
           <button class="nav-button" data-view="projects" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="13" width="27" height="27" rx="4"/><path d="M11 7h25a4 4 0 0 1 4 4v25"/></svg><span>Projects</span></button>
           <button class="nav-button" data-view="messages" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4a18 18 0 1 0 18 18"/><path d="M22 12a10 10 0 1 0 10 10"/><path d="M22 20h.01"/></svg><span>Messages</span></button>
           <button class="nav-button" data-view="profile" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="13" r="8"/><path d="M6 40c1-9 7-14 16-14s15 5 16 14"/></svg><span>Profile</span></button>
           <button id="adminNav" class="nav-button" data-view="admin" type="button"><svg class="nav-mark" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3 38 9v12c0 10-6 16-16 20C12 37 6 31 6 21V9z"/><path d="M14 22h16M14 29h12"/><circle cx="14" cy="22" r="2"/></svg><span>Admin</span></button>
         </div>
       </nav>
+
+      <section id="homeView" class="view sc-home-view" aria-label="Steve Connect dashboard">
+        <section class="sc-hero">
+          <div class="sc-hero-copy">
+            <span class="sc-pill">YOUR CREATIVE COMMUNITY</span>
+            <p class="eyebrow">CREATE · CONNECT · COLLABORATE</p>
+            <h2>Make great things happen <span>together.</span></h2>
+            <p>Bring your ideas, people and projects into one creative space. Your next collaboration starts here.</p>
+            <div class="sc-hero-actions"><button class="primary-button" type="button" data-go-view="projects">Explore projects <span aria-hidden="true">→</span></button><button class="sc-ghost-button" type="button" data-go-view="community">Visit community</button></div>
+          </div>
+          <div class="sc-hero-image" role="img" aria-label="Creative team collaborating around a laptop"></div>
+          <div class="sc-hero-orbit" aria-hidden="true">✦</div>
+        </section>
+        <section class="sc-metric-grid" aria-label="Community overview">
+          <article class="sc-metric-card metric-blue"><span class="sc-metric-icon">♧</span><span>Community members</span><strong id="homeMemberCount">—</strong><small>Approved members</small></article>
+          <article class="sc-metric-card metric-violet"><span class="sc-metric-icon">▧</span><span>Active projects</span><strong id="homeProjectCount">—</strong><small>Projects on Steve Connect</small></article>
+          <article class="sc-metric-card metric-orange"><span class="sc-metric-icon">✓</span><span>Tasks created</span><strong id="homeTaskCount">—</strong><small>Shared work in progress</small></article>
+          <article class="sc-metric-card metric-teal"><span class="sc-metric-icon">✦</span><span>Your workspace</span><strong id="homeWelcomeName">Ready</strong><small>Make your next move</small></article>
+        </section>
+        <div class="sc-home-grid">
+          <section class="sc-featured-projects panel">
+            <div class="sc-home-section-heading"><div><p class="eyebrow">IDEAS IN MOTION</p><h2>Discover projects</h2><p class="muted">Explore what the community is building.</p></div><button class="sc-text-action" type="button" data-go-view="projects">See all projects →</button></div>
+            <div id="homeFeaturedProjects" class="sc-featured-grid"><p class="muted">Loading projects…</p></div>
+          </section>
+          <aside class="sc-ai-card">
+            <div class="sc-ai-art" aria-hidden="true"><span class="ai-orbit"></span><span class="ai-core">SC<span>✦</span></span><i class="ai-spark spark-a">✧</i><i class="ai-spark spark-b">✦</i></div>
+            <span class="sc-pill sc-pill-light">COMING IN THE AI PHASE</span>
+            <h2>Meet Steve AI</h2>
+            <p>Your future creative companion for project ideas, smart search, planning and recommendations.</p>
+            <button class="sc-ai-button" type="button" disabled aria-disabled="true">Steve AI is being prepared</button>
+          </aside>
+          <section class="sc-activity-card panel">
+            <div class="sc-home-section-heading"><div><p class="eyebrow">STAY IN THE LOOP</p><h2>Community updates</h2></div><button class="sc-text-action" type="button" data-go-view="community">Open community →</button></div>
+            <div class="sc-update-image" role="img" aria-label="Creative professionals sharing ideas"></div>
+            <p>Announcements, member updates and important news from your community.</p>
+          </section>
+          <section class="sc-message-card panel">
+            <div class="sc-message-art" aria-hidden="true">✉</div><p class="eyebrow">KEEP THE CONVERSATION GOING</p><h2>Your people. Your conversations.</h2><p class="muted">Connect directly with approved members and keep collaboration moving.</p><button class="primary-button" type="button" data-go-view="messages">Open messages →</button>
+          </section>
+        </div>
+        <section class="sc-bottom-banner"><div><p class="eyebrow">YOUR IDEAS DESERVE A PLACE</p><h2>Build. Collaborate. Grow.</h2><p>Start with one idea. Find your people. Make it real.</p></div><button type="button" class="sc-banner-button" data-go-view="projects">Start a project →</button></section>
+      </section>
 
       <section id="communityView" class="view panel community-view">
         <div class="section-heading">
