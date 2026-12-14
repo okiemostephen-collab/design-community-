@@ -18,7 +18,7 @@ async def require_member(
 ) -> Member:
     if credentials is None:
         raise HTTPException(status_code=401, detail="Sign in to Steve Connect to use Steve AI.")
-    if not settings.supabase_url or not settings.supabase_anon_key:
+    if not settings.supabase_url or not settings.supabase_publishable_key:
         raise HTTPException(status_code=503, detail="Supabase authentication is not configured on the Python service.")
     try:
         async with httpx.AsyncClient(timeout=10) as client:
