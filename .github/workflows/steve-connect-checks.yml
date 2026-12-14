@@ -28,6 +28,7 @@ jobs:
           node --check js/typed/auth-ui.js
           node --check js/app.js
           node --check js/steve-ai.js
+          node --check js/premium-ui.js
           node --check js/steve-python-api.js
           node --check js/config.js
       - name: Check Python API syntax
