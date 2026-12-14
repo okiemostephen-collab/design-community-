@@ -31,14 +31,6 @@
     guardedOpenProject.__scGuarded=true;
     window.openProject=guardedOpenProject;
   }
-  function wireNavigation(){
-    document.addEventListener("click",function(event){
-      const button=event.target.closest("[data-go-view]");
-      if(!button)return;
-      const view=button.dataset.goView;
-      if(typeof window.switchView==="function")window.switchView(view);
-    });
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){installProjectOpenGuard();wireNavigation();});
-  else{installProjectOpenGuard();wireNavigation();}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installProjectOpenGuard);
+  else installProjectOpenGuard();
 })();
