@@ -392,7 +392,7 @@ async function saveProfileDetails(event){
   const {error}=await supabaseClient.from("profile_details").upsert({user_id:currentUser.id,headline,bio,location,website,skills},{onConflict:"user_id"});
   button.disabled=false;
   if(error){showMessage(message,"Could not save profile: "+error.message,true);return;}
-  currentProfileDetails={headline,bio,location,website,skills};updateProfilePreview();showMessage(message,"Your profile has been updated.");
+  currentProfileDetails={headline,bio,location,website,skills};updateProfilePreview();showMessage(message,"Your profile has been updated.");document.getElementById("profileEditForm").hidden=true;document.getElementById("profileEditToggle").setAttribute("aria-expanded","false");document.getElementById("profileEditToggle").textContent="Edit profile";
 }
 function showDashboard(user, profile) {
   currentUser = user;
@@ -1647,6 +1647,21 @@ document.getElementById("projectFileForm").addEventListener("submit",uploadProje
 document.getElementById("backToProjects").addEventListener("click",()=>{document.getElementById("projectWorkspace").hidden=true;document.getElementById("projectBrowse").hidden=false;activeProjectId=null;activeProject=null;activeTaskFocus=null;const u=new URL(window.location.href);u.searchParams.delete("project");u.searchParams.delete("task");u.hash="projects";window.history.replaceState({view:"projects"},"",u);loadProjects();});
 document.getElementById("avatarInput").addEventListener("change", uploadProfileAvatar);
 document.getElementById("profileEditForm").addEventListener("submit",saveProfileDetails);
+ document.getElementById("profileEditToggle")?.addEventListener("click",()=>{
+   const form=document.getElementById("profileEditForm");
+   const open=form.hidden;
+   form.hidden=!open;
+   document.getElementById("profileEditToggle").setAttribute("aria-expanded",String(open));
+   document.getElementById("profileEditToggle").textContent=open?"Close editor":"Edit profile";
+   if(open)form.scrollIntoView({behavior:"smooth",block:"start"});
+ });
+ document.getElementById("cancelProfileEdit")?.addEventListener("click",()=>{
+   const form=document.getElementById("profileEditForm");
+   form.hidden=true;
+   document.getElementById("profileEditToggle").setAttribute("aria-expanded","false");
+   document.getElementById("profileEditToggle").textContent="Edit profile";
+   loadProfileDetails();
+ });
 ["profileHeadline","profileBio","profileLocation","profileWebsite","profileSkills"].forEach(id=>document.getElementById(id).addEventListener("input",updateProfilePreview));
 document.getElementById("closeTaskFocus").addEventListener("click",()=>{document.getElementById("workspaceTaskFocus").hidden=true;activeTaskFocus=null;});
 document.getElementById("saveTaskFocusStatus").addEventListener("click",saveTaskFocusStatus);
