@@ -379,6 +379,9 @@ function updateProfilePreview(){
   document.getElementById("profilePreviewHeadline").textContent=headline||"Your headline will appear here.";
   document.getElementById("profilePreviewBio").textContent=bio||"Your introduction will appear here once you add it.";
   document.getElementById("profilePreviewLocation").textContent=location||"Location not added";
+  const portfolio=document.getElementById("profilePreviewWebsite");
+  const website=document.getElementById("profileWebsite").value.trim();
+  if(portfolio){const safeWebsite=/^https:\/\//i.test(website);portfolio.hidden=!safeWebsite;if(safeWebsite)portfolio.href=website;else portfolio.removeAttribute("href");}
   const host=document.getElementById("profilePreviewSkills");host.replaceChildren();
   (skills.length?skills:["Add your skills"]).forEach(skill=>{const tag=document.createElement("span");tag.textContent=skill;host.append(tag);});
 }
