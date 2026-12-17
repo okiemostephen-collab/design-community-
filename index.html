@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/styles.css?v=steve-connect-dashboard-v2-20261214-1">
   <link rel="stylesheet" href="css/premium-dashboard.css?v=20261214-premium-1">
   <link rel="stylesheet" href="css/responsive.css?v=20261217-responsive-2">
+  <link rel="stylesheet" href="css/social-experience.css?v=20261217-social-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js?v=20261217-auth-fix-1" defer></script>
   <script src="js/steve-python-api.js" defer></script>
@@ -368,7 +369,7 @@
       </section>
 
       <section id="profileView" class="view panel sc-profile-page" hidden>
-        <div class="sc-page-heading"><div><p class="eyebrow">YOUR MEMBER IDENTITY</p><h2>Your profile</h2><p class="muted">A clear introduction helps people understand what you do and how to collaborate with you.</p></div><span class="sc-heading-orbit" aria-hidden="true">SC</span></div>
+        <div class="sc-page-heading sc-profile-heading"><div><p class="eyebrow">YOUR MEMBER IDENTITY</p><h2>Your profile</h2><p class="muted">Your professional presence in the Steve Connect community.</p></div><button id="profileEditToggle" class="secondary-button" type="button" aria-expanded="false" aria-controls="profileEditForm">Edit profile</button></div>
         <div class="sc-profile-hero">
           <div class="sc-profile-person">
             <img id="profileAvatar" class="avatar-image profile-avatar" alt="Your profile picture">
@@ -377,7 +378,7 @@
           <div class="sc-profile-completion"><span>PROFILE DETAILS</span><strong>Make your profile useful</strong><p>Add a short introduction, your skills and a way for collaborators to learn about your work.</p><div class="sc-profile-tags"><span>Identity</span><span>About</span><span>Expertise</span></div></div>
         </div>
         <div class="sc-profile-layout">
-          <form id="profileEditForm" class="sc-profile-editor">
+          <form id="profileEditForm" class="sc-profile-editor" hidden>
             <div class="sc-card-heading"><div><span class="eyebrow">ABOUT YOU</span><h3>Professional profile</h3></div><span class="sc-card-icon">✦</span></div>
             <label for="profileHeadline">Headline</label><input id="profileHeadline" maxlength="100" placeholder="e.g. UI designer · Front-end developer">
             <label for="profileBio">About me</label><textarea id="profileBio" rows="5" maxlength="600" placeholder="Introduce yourself, what you enjoy creating and the kind of projects you want to work on."></textarea>
@@ -385,7 +386,7 @@
             <label for="profileSkills">Skills and interests</label><input id="profileSkills" maxlength="240" placeholder="Design, Python, branding, research">
             <p class="sc-field-hint">Separate skills with commas. Only share information you're comfortable showing to other approved members.</p>
             <div class="sc-profile-account"><span>ACCOUNT EMAIL</span><strong id="profileEmail">—</strong><span>MEMBERSHIP</span><strong id="profileApproval">—</strong></div>
-            <button class="primary-button" type="submit" id="saveProfileDetailsButton">Save profile changes</button>
+            <div class="sc-profile-editor-actions"><button class="primary-button" type="submit" id="saveProfileDetailsButton">Save profile changes</button><button class="secondary-button" type="button" id="cancelProfileEdit">Cancel</button></div>
             <p id="profileDetailsMessage" class="message" role="status"></p>
           </form>
           <aside class="sc-profile-preview"><span class="eyebrow">PROFILE PREVIEW</span><h3 id="profilePreviewName">Your name</h3><p id="profilePreviewHeadline" class="sc-preview-headline">Your headline will appear here.</p><p id="profilePreviewBio" class="muted">Your introduction will appear here once you add it.</p><div id="profilePreviewSkills" class="sc-preview-skills"><span>Add your skills</span></div><div class="sc-profile-preview-foot"><span>STEVE CONNECT MEMBER</span><span id="profilePreviewLocation">Location not added</span></div></aside>
