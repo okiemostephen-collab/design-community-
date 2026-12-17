@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="css/styles.css?v=steve-connect-dashboard-v2-20261214-1">
   <link rel="stylesheet" href="css/premium-dashboard.css?v=20261214-premium-1">
   <link rel="stylesheet" href="css/responsive.css?v=20261217-responsive-2">
-  <link rel="stylesheet" href="css/social-experience.css?v=20261217-social-1">
+  <link rel="stylesheet" href="css/social-experience.css?v=20261217-social-2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js?v=20261217-auth-fix-1" defer></script>
   <script src="js/steve-python-api.js" defer></script>
@@ -389,7 +389,8 @@
             <div class="sc-profile-editor-actions"><button class="primary-button" type="submit" id="saveProfileDetailsButton">Save profile changes</button><button class="secondary-button" type="button" id="cancelProfileEdit">Cancel</button></div>
             <p id="profileDetailsMessage" class="message" role="status"></p>
           </form>
-          <aside class="sc-profile-preview"><span class="eyebrow">PROFILE PREVIEW</span><h3 id="profilePreviewName">Your name</h3><p id="profilePreviewHeadline" class="sc-preview-headline">Your headline will appear here.</p><p id="profilePreviewBio" class="muted">Your introduction will appear here once you add it.</p><div id="profilePreviewSkills" class="sc-preview-skills"><span>Add your skills</span></div><div class="sc-profile-preview-foot"><span>STEVE CONNECT MEMBER</span><span id="profilePreviewLocation">Location not added</span></div></aside>
+          <article class="sc-profile-preview sc-profile-about-card"><div class="sc-profile-section-title"><div><span class="eyebrow">MEMBER PROFILE</span><h3>About</h3></div><span class="sc-profile-section-mark">SC</span></div><h4 id="profilePreviewName">Your name</h4><p id="profilePreviewHeadline" class="sc-preview-headline">Your headline will appear here.</p><p id="profilePreviewBio" class="muted">Your introduction will appear here once you add it.</p><div class="sc-profile-preview-foot"><span id="profilePreviewLocation">Location not added</span><a id="profilePreviewWebsite" href="#" target="_blank" rel="noopener noreferrer" hidden>View portfolio ↗</a></div></article>
+          <aside class="sc-profile-preview sc-profile-skills-card"><div class="sc-profile-section-title"><div><span class="eyebrow">WHAT I BRING</span><h3>Skills &amp; interests</h3></div><span class="sc-profile-section-mark">✦</span></div><div id="profilePreviewSkills" class="sc-preview-skills"><span>Add your skills</span></div><div class="sc-profile-member-note"><span class="sc-online-dot"></span> Steve Connect community member</div></aside>
         </div>
       </section>
     </section>
