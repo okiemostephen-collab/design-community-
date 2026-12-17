@@ -227,14 +227,14 @@ button, input, textarea, select { max-width: 100%; }
     backdrop-filter:blur(18px);
   }
   body.dashboard-active .nav-scroll{
-    display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));
+    display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));
     gap:3px!important;overflow:visible!important;padding:0!important;
   }
   body.dashboard-active .nav-button{
     display:flex!important;flex-direction:column!important;align-items:center!important;
     justify-content:center!important;gap:3px!important;min-width:0!important;
     min-height:52px!important;padding:5px 2px!important;border-radius:10px!important;
-    font-size:10px!important;line-height:1.1;white-space:nowrap;
+    font-size:9px!important;line-height:1.1;white-space:normal;overflow-wrap:anywhere;
   }
   body.dashboard-active .nav-button .nav-mark,
   body.dashboard-active .nav-button .nav-glyph{width:21px;height:21px;min-width:21px}
