@@ -400,3 +400,95 @@ body.dashboard-active #profileView .sc-profile-editor textarea{background:#07152
   body.dashboard-active #messagesView .sc-chat-stage{height:calc(100dvh - 165px)!important;min-height:390px!important}
   body.dashboard-active #messagesView .chat-bubble{max-width:88%!important}
 }
+
+/* Readability and natural page scrolling are the primary design rules. */
+body.dashboard-active{color:#f4f7fc!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+body.dashboard-active .container,body.dashboard-active #dashboardSection,
+body.dashboard-active .view,body.dashboard-active .view.panel,
+body.dashboard-active #homeView,body.dashboard-active #messagesView,body.dashboard-active #profileView{
+ height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;contain:none!important
+}
+body.dashboard-active #messagesView,body.dashboard-active #profileView{padding:clamp(16px,2.2vw,28px)!important}
+body.dashboard-active #messagesView .sc-message-shell{height:auto!important;min-height:0!important;overflow:visible!important;align-items:stretch!important}
+body.dashboard-active #messagesView .sc-message-rail{height:auto!important;max-height:none!important;overflow:visible!important}
+body.dashboard-active #messagesView .sc-people-list{max-height:340px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7895c2 #142448}
+body.dashboard-active #messagesView .sc-chat-stage,body.dashboard-active #messagesView .sc-chat-active{height:auto!important;min-height:600px!important;max-height:none!important;overflow:visible!important}
+body.dashboard-active #messagesView .chat-messages{min-height:300px!important;max-height:min(58vh,620px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin}
+body.dashboard-active #messagesView .chat-compose{position:relative!important;bottom:auto!important;flex-wrap:wrap;margin-top:12px}
+body.dashboard-active #messagesView .chat-compose textarea{color:#fff!important;background:#07142d!important;border:1px solid #7895c2!important}
+body.dashboard-active #messagesView .chat-compose textarea::placeholder{color:#c4d0e1!important;opacity:1}
+body.dashboard-active .sc-home-view .muted,body.dashboard-active .sc-home-view small,
+body.dashboard-active .sc-home-view .sc-metric-card span:not(.sc-metric-icon),
+body.dashboard-active .sc-home-view .sc-metric-card small,body.dashboard-active .sc-home-view .sc-project-mini p,
+body.dashboard-active #messagesView .muted,body.dashboard-active #messagesView .sc-people-list small,
+body.dashboard-active #messagesView .sc-chat-note,body.dashboard-active #profileView .muted,
+body.dashboard-active #profileView .sc-profile-preview p{
+ color:#d5deeb!important;opacity:1!important;text-shadow:none!important
+}
+body.dashboard-active .sc-home-view h1,body.dashboard-active .sc-home-view h2,body.dashboard-active .sc-home-view h3,
+body.dashboard-active .sc-home-view strong,body.dashboard-active #messagesView h1,body.dashboard-active #messagesView h2,
+body.dashboard-active #messagesView h3,body.dashboard-active #messagesView strong,
+body.dashboard-active #profileView h1,body.dashboard-active #profileView h2,body.dashboard-active #profileView h3,
+body.dashboard-active #profileView strong{color:#fff!important}
+body.dashboard-active .sc-home-view .eyebrow,body.dashboard-active #messagesView .eyebrow,
+body.dashboard-active #profileView .eyebrow{color:#a8e5ff!important;opacity:1!important}
+body.dashboard-active .sc-home-view .sc-metric-card,body.dashboard-active .sc-home-view .sc-project-mini{
+ background:#122344!important;border:1px solid #647da4!important
+}
+body.dashboard-active .sc-home-view .sc-project-mini h3{color:#fff!important}
+body.dashboard-active .sc-home-view .sc-project-mini button{color:#fff!important;background:#244b83!important;border:1px solid #829cc3!important}
+body.dashboard-active .sc-home-view .sc-ai-card>p{color:#f2f5ff!important}
+body.dashboard-active .sc-home-view .sc-ai-button{color:#fff!important;background:#263f80!important;border:1px solid #aabbea!important}
+body.dashboard-active #messagesView .sc-message-rail,body.dashboard-active #messagesView .sc-chat-stage,
+body.dashboard-active #profileView .sc-profile-preview,body.dashboard-active #profileView .sc-profile-editor{
+ background:#101f3d!important;border:1px solid #647da4!important
+}
+body.dashboard-active #messagesView .sc-message-rail label,body.dashboard-active #profileView .sc-profile-editor label{color:#eef3fb!important}
+body.dashboard-active #messagesView .sc-search-wrap,body.dashboard-active #profileView .sc-profile-editor input,
+body.dashboard-active #profileView .sc-profile-editor textarea,body.dashboard-active #messagesView .chat-compose textarea{
+ color:#fff!important;background:#07142d!important;border:1px solid #8299bd!important
+}
+body.dashboard-active #messagesView .sc-search-wrap input::placeholder,
+body.dashboard-active #profileView .sc-profile-editor input::placeholder,
+body.dashboard-active #profileView .sc-profile-editor textarea::placeholder{color:#c4d0e1!important;opacity:1}
+body.dashboard-active #messagesView .person-row{background:#17294a!important;border:1px solid #647da4!important}
+body.dashboard-active #messagesView .person-row strong{color:#fff!important}
+body.dashboard-active #messagesView .person-row small{color:#d5deeb!important}
+body.dashboard-active #messagesView .chat-bubble{color:#fff!important;background:#253a60!important;border:1px solid #8299bd!important}
+body.dashboard-active #messagesView .chat-bubble.mine{background:#164d91!important;border-color:#70bfff!important}
+body.dashboard-active #messagesView .chat-bubble small{color:#eaf1fb!important}
+body.dashboard-active #profileView .sc-profile-hero{background:#12264a!important;border:1px solid #7892bc!important}
+body.dashboard-active #profileView .sc-preview-skills span{color:#f4fbff!important;background:#173e68!important;border:1px solid #70a9d1!important}
+body.dashboard-active #profileView .sc-profile-preview-foot{color:#d5deeb!important}
+body.dashboard-active #profileView .secondary-button{color:#fff!important;background:#233b67!important;border:1px solid #91a7ca!important}
+body.dashboard-active .view button:focus-visible,body.dashboard-active .view a:focus-visible,
+body.dashboard-active .view input:focus-visible,body.dashboard-active .view textarea:focus-visible{
+ outline:3px solid #70dfff!important;outline-offset:3px!important
+}
+@media(max-width:760px){
+ html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+ body.dashboard-active{height:auto!important;min-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important}
+ body.dashboard-active .topbar{position:relative!important}
+ body.dashboard-active .container{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding-bottom:96px!important}
+ body.dashboard-active #dashboardSection,body.dashboard-active .view,body.dashboard-active .view.panel,
+ body.dashboard-active #homeView,body.dashboard-active #messagesView,body.dashboard-active #profileView{
+  height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important
+ }
+ body.dashboard-active .main-nav{position:fixed!important;z-index:100;left:10px!important;right:10px!important;top:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;width:auto!important;height:66px!important;max-height:66px!important;overflow:hidden!important;background:#0b1732!important;border:1px solid #7892bc!important}
+ body.dashboard-active .nav-scroll{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:8px!important;width:100%!important;height:100%!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#9ab2d7 #142448}
+ body.dashboard-active .nav-button{flex:0 0 78px!important;min-width:78px!important;min-height:48px!important;color:#eef3fb!important;background:#17294a!important;border:1px solid #647da4!important;white-space:nowrap!important}
+ body.dashboard-active .nav-button span{color:inherit!important}
+ body.dashboard-active .nav-button.active{color:#fff!important;background:#1459a2!important;border:1px solid #8bd5ff!important}
+ body.dashboard-active #messagesView .sc-message-shell{display:flex!important;flex-direction:column!important;gap:14px!important;height:auto!important;min-height:0!important;overflow:visible!important}
+ body.dashboard-active #messagesView .sc-message-rail{display:flex!important;width:100%!important;max-height:none!important;height:auto!important;overflow:visible!important}
+ body.dashboard-active #messagesView .sc-people-list{max-height:280px!important;overflow-y:auto!important}
+ body.dashboard-active #messagesView .sc-chat-stage{display:none!important;width:100%!important;min-height:0!important;height:auto!important}
+ body.dashboard-active #messagesView .sc-message-shell.chat-open .sc-message-rail{display:none!important}
+ body.dashboard-active #messagesView .sc-message-shell.chat-open .sc-chat-stage{display:flex!important;min-height:65dvh!important;height:auto!important}
+ body.dashboard-active #messagesView .sc-chat-active{display:flex!important;min-height:65dvh!important;height:auto!important}
+ body.dashboard-active #messagesView .chat-messages{min-height:260px!important;max-height:52dvh!important;overflow-y:auto!important}
+ body.dashboard-active #messagesView .chat-compose{position:relative!important;bottom:auto!important}
+ body.dashboard-active #profileView .sc-profile-layout{grid-template-columns:minmax(0,1fr)!important}
+ body.dashboard-active #profileView .sc-profile-hero{min-height:0!important}
+}
+@media(prefers-reduced-motion:reduce){body.dashboard-active *{scroll-behavior:auto!important;transition:none!important}}
