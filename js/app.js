@@ -498,9 +498,13 @@ async function handleAuthSubmit(event) {
     }
   } catch (error) {
     const limited = error.status === 429 || /rate limit|too many requests/i.test(error.message || "");
+    const networkFailure = error instanceof TypeError ||
+      /failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(error.message || "");
     showMessage(authMessage, limited
       ? "Email requests are temporarily paused or Supabase has reached its sending limit. Please try again later."
-      : error.message, true);
+      : networkFailure
+        ? "Steve Connect could not reach Supabase. Check your internet connection, switch between Wi-Fi and mobile data, then reload the page. Your account has not been changed."
+        : (error.message || "Sign-in could not be completed. Please try again."), true);
     if (error.attemptState && authMode === "register") updateEmailConfirmationControls(email);
   } finally {
     submitButton.disabled = false;
@@ -1546,17 +1550,23 @@ function startApp() {
   );
   window.SteveConnectSupabaseClient = supabaseClient;
 
-  statusText.textContent = "Connected to Supabase";
+  statusText.textContent = "Checking Supabase connection…";
 
   supabaseClient.auth.getSession().then(({ data, error }) => {
     if (error) {
+      statusText.textContent = "Supabase connection issue";
       showMessage(authMessage, error.message, true);
       return;
     }
 
+    statusText.textContent = "Connected to Supabase";
     if (data.session) {
       checkUser(data.session.user);
     }
+  }).catch(error => {
+    statusText.textContent = "Supabase unavailable";
+    showMessage(authMessage, "Steve Connect could not contact Supabase. Check your connection and reload the page.", true);
+    console.warn("Steve Connect Supabase connection check failed:", error);
   });
 
   supabaseClient.auth.onAuthStateChange((event, session) => {
