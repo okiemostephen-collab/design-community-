@@ -172,3 +172,231 @@ body.dashboard-active #profileView .sc-profile-editor-actions button{min-height:
 
 /* Respect hidden-state attributes on chat panes even when layout rules use flex. */
 body.dashboard-active #messagesView .sc-chat-active[hidden]{display:none!important}
+
+
+/* STEVE CONNECT READABILITY + REAL SCROLLING PASS (2026-12-17)
+   Contrast is the requirement: decorative surfaces must never reduce legibility. */
+html{height:auto!important;min-height:100%;overflow-y:auto!important;scroll-behavior:smooth}
+body.dashboard-active{
+  height:auto!important;min-height:100dvh!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior-y:auto!important;
+}
+body.dashboard-active #dashboardSection,
+body.dashboard-active #dashboardSection .container{
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;
+}
+body.dashboard-active .view[hidden],
+body.dashboard-active [hidden]{display:none!important}
+body.dashboard-active .view{
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;overscroll-behavior:contain;
+}
+body.dashboard-active footer{margin-bottom:calc(100px + env(safe-area-inset-bottom))}
+
+/* Hard contrast floor for the three approved workspaces. */
+body.dashboard-active .sc-home-view,
+body.dashboard-active #messagesView,
+body.dashboard-active #profileView{
+  color:#F4F7FC!important;
+  --sc-text-primary:#F4F7FC;
+  --sc-text-secondary:#D3DCEB;
+  --sc-text-muted:#BBC8DA;
+  --sc-text-accent:#9BEAFF;
+}
+body.dashboard-active .sc-home-view :is(h1,h2,h3,h4,strong,b,label),
+body.dashboard-active #messagesView :is(h1,h2,h3,h4,strong,b,label),
+body.dashboard-active #profileView :is(h1,h2,h3,h4,strong,b,label){color:#F7FAFF!important}
+body.dashboard-active .sc-home-view :is(p,small,.muted,.eyebrow,.sc-field-hint),
+body.dashboard-active #messagesView :is(p,small,.muted,.eyebrow,.sc-field-hint),
+body.dashboard-active #profileView :is(p,small,.muted,.eyebrow,.sc-field-hint){color:#D3DCEB!important;opacity:1!important}
+body.dashboard-active .sc-home-view .eyebrow,
+body.dashboard-active #messagesView .eyebrow,
+body.dashboard-active #profileView .eyebrow{color:#9BEAFF!important;letter-spacing:.11em}
+body.dashboard-active .sc-home-view a,
+body.dashboard-active #messagesView a,
+body.dashboard-active #profileView a{color:#9BEAFF!important;text-decoration-thickness:1px;text-underline-offset:3px}
+body.dashboard-active .sc-home-view :is(input,textarea,select),
+body.dashboard-active #messagesView :is(input,textarea,select),
+body.dashboard-active #profileView :is(input,textarea,select){
+  color:#F7FAFF!important;background:#07152D!important;
+  border:1px solid #607797!important;caret-color:#9BEAFF!important;
+}
+body.dashboard-active .sc-home-view :is(input,textarea,select)::placeholder,
+body.dashboard-active #messagesView :is(input,textarea,select)::placeholder,
+body.dashboard-active #profileView :is(input,textarea,select)::placeholder{color:#B9C8DC!important;opacity:1!important}
+body.dashboard-active .sc-home-view :is(button,.sc-text-action),
+body.dashboard-active #messagesView :is(button,.sc-text-action),
+body.dashboard-active #profileView :is(button,.sc-text-action){text-shadow:none}
+body.dashboard-active .sc-home-view :is(.sc-metric-card,.sc-featured-projects,.sc-activity-card,.sc-message-card,.sc-ai-card,.sc-bottom-banner,.project-card),
+body.dashboard-active #messagesView :is(.sc-message-rail,.sc-chat-stage,.sc-chat-empty,.sc-chat-active),
+body.dashboard-active #profileView :is(.sc-profile-hero,.sc-profile-preview,.sc-profile-editor){
+  color:#F4F7FC!important;
+  border-color:#526A8B!important;
+}
+
+/* Home: solid-enough surfaces behind all labels and supporting copy. */
+body.dashboard-active .sc-home-view .sc-metric-card,
+body.dashboard-active .sc-home-view .sc-featured-projects,
+body.dashboard-active .sc-home-view .sc-activity-card,
+body.dashboard-active .sc-home-view .sc-message-card{
+  background:#101F3B!important;border:1px solid #526A8B!important;
+}
+body.dashboard-active .sc-home-view .sc-ai-card{
+  background:linear-gradient(145deg,#171C49,#10264A)!important;
+  border:1px solid #6478B0!important;
+}
+body.dashboard-active .sc-home-view .sc-featured-projects .project-card{
+  background:#172A4A!important;border:1px solid #526A8B!important;
+}
+body.dashboard-active .sc-home-view .sc-bottom-banner{
+  background:#142A4A!important;border:1px solid #54799C!important;
+}
+body.dashboard-active .sc-home-view :is(.sc-pill,.sc-pill-light){
+  color:#F7FAFF!important;background:#18385B!important;border:1px solid #6B8EB5!important;
+}
+
+/* Messages: genuine inbox + full-height chat, clear sender/receiver bubbles. */
+body.dashboard-active #messagesView .sc-message-shell{
+  grid-template-columns:minmax(260px,330px) minmax(0,1fr)!important;
+  align-items:stretch!important;min-height:clamp(560px,72vh,820px)!important;
+}
+body.dashboard-active #messagesView .sc-message-rail{
+  height:100%!important;max-height:clamp(560px,72vh,820px)!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+  background:#0D1C37!important;border:1px solid #536B8D!important;border-radius:18px!important;
+}
+body.dashboard-active #messagesView .sc-chat-stage{
+  height:clamp(560px,72vh,820px)!important;min-height:560px!important;
+  overflow:hidden!important;background:#0D1C37!important;
+  border:1px solid #536B8D!important;border-radius:18px!important;
+}
+body.dashboard-active #messagesView .sc-chat-active{
+  display:flex!important;flex-direction:column!important;flex:1 1 auto!important;
+  min-height:0!important;height:100%!important;overflow:hidden!important;
+}
+body.dashboard-active #messagesView .sc-chat-active[hidden]{display:none!important}
+body.dashboard-active #messagesView .sc-chat-topbar{
+  flex:0 0 auto!important;background:#172B4B!important;border-bottom:1px solid #526A8B!important;
+  padding:14px 18px!important;
+}
+body.dashboard-active #messagesView .sc-chat-topbar :is(strong,p){color:#F7FAFF!important}
+body.dashboard-active #messagesView .chat-messages{
+  flex:1 1 auto!important;min-height:0!important;max-height:none!important;
+  height:auto!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  background:#0A1730!important;padding:20px!important;
+}
+body.dashboard-active #messagesView .chat-bubble{
+  max-width:min(78%,620px)!important;padding:12px 15px!important;
+  color:#17243A!important;background:#E5EDF7!important;
+  border:1px solid #C3D1E2!important;border-radius:16px 16px 16px 5px!important;
+  line-height:1.6!important;box-shadow:0 3px 10px rgba(0,0,0,.12)!important;
+}
+body.dashboard-active #messagesView .chat-bubble :is(div,small){color:#24364F!important;opacity:1!important}
+body.dashboard-active #messagesView .chat-bubble.mine{
+  color:#FFFFFF!important;background:#1559B7!important;border-color:#4C9BFF!important;
+  border-radius:16px 16px 5px 16px!important;
+}
+body.dashboard-active #messagesView .chat-bubble.mine :is(div,small){color:#FFFFFF!important}
+body.dashboard-active #messagesView .chat-compose{
+  flex:0 0 auto!important;background:#132746!important;border-top:1px solid #526A8B!important;
+  padding:14px!important;position:relative!important;
+}
+body.dashboard-active #messagesView .chat-compose textarea{
+  color:#FFFFFF!important;background:#07152D!important;border:1px solid #7188A8!important;
+}
+body.dashboard-active #messagesView .sc-chat-note{flex:0 0 auto!important;margin:0!important;padding:5px 14px 12px!important;background:#132746!important;color:#D3DCEB!important}
+body.dashboard-active #messagesView .sc-message-rail :is(label,.sc-conversation-heading){color:#DCE6F4!important}
+body.dashboard-active #messagesView .person-row{
+  color:#F7FAFF!important;background:#172A49!important;border:1px solid #435D7E!important;
+}
+body.dashboard-active #messagesView .person-row :is(strong,span,p,small){color:#EAF1FB!important;opacity:1!important}
+body.dashboard-active #messagesView .person-row.active,
+body.dashboard-active #messagesView .person-row:hover{background:#23436D!important;border-color:#83CFFF!important}
+body.dashboard-active #messagesView .sc-chat-empty{background:#0D1C37!important}
+body.dashboard-active #messagesView .sc-chat-empty :is(h3,p,span){color:#EAF1FB!important}
+
+/* Profile: make it read like a member page, not an editor preview. */
+body.dashboard-active #profileView .sc-profile-hero{
+  min-height:230px!important;padding:100px 28px 26px!important;
+  background:#122B50!important;border:1px solid #5E7FA7!important;
+}
+body.dashboard-active #profileView .sc-profile-hero:before{
+  background:linear-gradient(110deg,rgba(10,115,190,.32),rgba(69,49,145,.25))!important;
+}
+body.dashboard-active #profileView .sc-profile-person{gap:20px!important}
+body.dashboard-active #profileView #profileRole{color:#DCE6F4!important}
+body.dashboard-active #profileView .sc-profile-layout{
+  display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(240px,.8fr)!important;
+  align-items:stretch!important;gap:18px!important;
+}
+body.dashboard-active #profileView .sc-profile-preview{
+  min-height:260px!important;background:#101F3B!important;
+  border:1px solid #526A8B!important;color:#F4F7FC!important;
+}
+body.dashboard-active #profileView .sc-profile-preview :is(h3,p,span){color:#EAF1FB!important;opacity:1!important}
+body.dashboard-active #profileView .sc-profile-preview .eyebrow{color:#9BEAFF!important}
+body.dashboard-active #profileView .sc-profile-preview-foot{border-color:#526A8B!important;color:#D3DCEB!important}
+body.dashboard-active #profileView .sc-profile-editor{
+  background:#101F3B!important;border:1px solid #526A8B!important;
+}
+body.dashboard-active #profileView .sc-profile-editor :is(label,p){color:#D3DCEB!important}
+body.dashboard-active #profileView .sc-profile-editor input,
+body.dashboard-active #profileView .sc-profile-editor textarea{background:#07152D!important;color:#FFFFFF!important;border-color:#7188A8!important}
+
+/* Phones: horizontal, touch-scrollable navigation; vertically scroll every page.
+   Do not use a fixed 7-column grid that compresses or hides the Admin tab. */
+@media(max-width:760px){
+  html,body.dashboard-active{height:auto!important;min-height:100dvh!important;overflow-y:auto!important}
+  body.dashboard-active #dashboardSection,
+  body.dashboard-active #dashboardSection .container{height:auto!important;max-height:none!important;overflow:visible!important}
+  body.dashboard-active .main-nav{
+    position:sticky!important;top:0!important;bottom:auto!important;left:auto!important;right:auto!important;
+    width:100%!important;max-width:100%!important;margin:0 0 14px!important;
+    overflow:hidden!important;z-index:80!important;
+  }
+  body.dashboard-active .nav-scroll{
+    display:flex!important;flex-direction:row!important;align-items:stretch!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    gap:8px!important;padding:5px 3px 10px!important;
+    scroll-snap-type:x proximity!important;overscroll-behavior-x:contain!important;
+    -webkit-overflow-scrolling:touch!important;touch-action:pan-x!important;
+    scrollbar-width:thin!important;
+  }
+  body.dashboard-active .nav-button{
+    display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:88px!important;
+    min-height:54px!important;white-space:nowrap!important;padding:9px 13px!important;
+    flex-direction:row!important;gap:7px!important;font-size:12px!important;
+    scroll-snap-align:start!important;
+  }
+  body.dashboard-active .sc-message-shell{
+    display:flex!important;flex-direction:column!important;min-height:0!important;height:auto!important;
+  }
+  body.dashboard-active #messagesView .sc-message-rail{
+    display:block!important;width:100%!important;height:auto!important;max-height:52vh!important;
+    overflow-y:auto!important;
+  }
+  body.dashboard-active #messagesView .sc-chat-stage{
+    display:none!important;width:100%!important;height:calc(100dvh - 190px)!important;
+    min-height:420px!important;max-height:none!important;
+  }
+  body.dashboard-active #messagesView .sc-message-shell.chat-open .sc-message-rail{display:none!important}
+  body.dashboard-active #messagesView .sc-message-shell.chat-open .sc-chat-stage{display:flex!important}
+  body.dashboard-active #messagesView .sc-message-shell.chat-open .sc-chat-active{
+    display:flex!important;height:100%!important;min-height:0!important;
+  }
+  body.dashboard-active #messagesView .chat-messages{min-height:0!important;max-height:none!important}
+  body.dashboard-active #messagesView .chat-compose{flex-direction:row!important;align-items:flex-end!important}
+  body.dashboard-active #messagesView .chat-compose textarea{flex:1 1 auto!important;width:auto!important}
+  body.dashboard-active #messagesView .chat-compose button{width:auto!important;flex:0 0 auto!important}
+  body.dashboard-active #profileView .sc-profile-layout{grid-template-columns:minmax(0,1fr)!important}
+  body.dashboard-active #profileView .sc-profile-hero{padding:78px 16px 18px!important;min-height:180px!important}
+  body.dashboard-active footer{margin-bottom:16px}
+}
+@media(max-width:420px){
+  body.dashboard-active .nav-button{min-width:82px!important;font-size:11px!important}
+  body.dashboard-active #messagesView .sc-chat-stage{height:calc(100dvh - 165px)!important;min-height:390px!important}
+  body.dashboard-active #messagesView .chat-bubble{max-width:88%!important}
+}
