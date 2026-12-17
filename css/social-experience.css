@@ -169,3 +169,6 @@ body.dashboard-active #profileView .sc-profile-editor-actions button{min-height:
 @media(prefers-reduced-motion:reduce){
   body.dashboard-active .nav-scroll{scroll-behavior:auto!important}
 }
+
+/* Respect hidden-state attributes on chat panes even when layout rules use flex. */
+body.dashboard-active #messagesView .sc-chat-active[hidden]{display:none!important}
